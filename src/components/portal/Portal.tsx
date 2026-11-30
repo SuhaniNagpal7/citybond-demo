@@ -738,6 +738,15 @@ export function Portal({ authenticated }: { authenticated: boolean }) {
               </label>
               <span>{inboxTotal} enquiries · Page {inboxPage}</span>
             </div>
+            <div className="inbox-export">
+              <a className="portal-download" href={`/api/studio/export?type=${encodeURIComponent(filter)}`} download>
+                Download {filter === "all" ? "all enquiries" : `${filter} enquiries`} (CSV) ↓
+              </a>
+              <a className="portal-download" href={`/api/studio/export?type=${encodeURIComponent(filter)}&marketing=1`} download>
+                Download marketing opt-ins only (CSV) ↓
+              </a>
+              <small>Opens in Excel or Google Sheets. The opt-in list contains only people who agreed to marketing emails, ready for Mailchimp.</small>
+            </div>
             <div className="inbox-pagination"><button disabled={busy || inboxPage <= 1} onClick={()=>run(()=>loadInbox(inboxPage-1))}>Previous</button><button disabled={busy || inboxPage*50 >= inboxTotal} onClick={()=>run(()=>loadInbox(inboxPage+1))}>Next</button></div>
             {enquiries.length === 0 ? (
               <div className="portal-empty">
