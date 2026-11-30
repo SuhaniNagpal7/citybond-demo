@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
+import { MEDIA_LAYOUTS } from "@/lib/cms/original-copy-schema";
 import { createContext, useContext, useEffect, useRef, useState, type FormEvent } from "react";
 import type { SiteContent } from "@/lib/cms/schema";
 import { RichEditor } from "./RichEditor";
@@ -76,6 +77,8 @@ async function api(action: string, body?: unknown) {
 function emptyTemplate(path: string, value: Value): Value {
   const key = path.split(".").pop()!;
   if (path.startsWith("originalPages.") && key === "rows") return [""];
+  if (path.startsWith("originalPages.") && key === "media") return { at: "", place: "after", layout: "photo", images: [{ image: "", imageAlt: "" }] };
+  if (path.startsWith("originalPages.") && key === "images") return { image: "", imageAlt: "" };
   if (path.startsWith("originalPages.") && key === "blocks")
     return {
       id: "block-" + Date.now().toString(36),
@@ -175,6 +178,13 @@ function Field({
   }
   if (Array.isArray(value) && !path.includes(".")) return <CollectionEditor value={value} path={path} onChange={onChange} />;
   if (key === "contentHtml") return <RichEditor value={String(value || "")} onChange={onChange} />;
+  if (key === "at" && /^originalPages\.\d+\.media\.\d+\.at$/.test(path) && editor.content) {
+    const page = editor.content.originalPages[Number(path.split(".")[1])];
+    return <label>Beside this text<select value={String(value || "")} onChange={e => onChange(e.target.value)}>
+      <option value="" disabled>Choose a paragraph or heading</option>
+      {page?.blocks.map((block, n) => <option key={block.id} value={block.id}>{`${n + 1}. ${(block.text || block.items.join(" / ") || block.type).slice(0, 80)}`}</option>)}
+    </select></label>;
+  }
   if (key === "menuCategory" && path.startsWith("products.") && editor.content) { const product=editor.content.products[Number(path.split(".")[1])];return <ProductMenuCategory product={product} content={editor.content} onChange={onChange} onCreate={name=>editor.createMenuCategory(product.slug,name)} />; }
   if (Array.isArray(value))
     return (
@@ -201,6 +211,9 @@ function Field({
                       (item as Record<string, Value>).label ||
                       (item as Record<string, Value>).city ||
                       (item as Record<string, Value>).slug ||
+                      (item as Record<string, Value>).imageAlt ||
+                      (/^originalPages\.\d+\.media$/.test(path) &&
+                        `${String((item as Record<string, Value>).layout)} · ${((item as Record<string, Value>).images as Value[] | undefined)?.length || 0} image(s) · ${String((item as Record<string, Value>).place)} ${String((item as Record<string, Value>).at)}`) ||
                       (path.startsWith("originalPages.") &&
                         String(
                           (item as Record<string, Value>).text || "",
@@ -331,7 +344,7 @@ function Field({
     String(value).length > 160 ||
     String(value).includes("\n");
   const options =
-    key === "kind" && path.startsWith("blogs.") ? ["article", "story"] : key === "type" && path.startsWith("originalPages.")
+    key === "kind" && path.startsWith("blogs.") ? ["article", "story"] : key === "place" && path.startsWith("originalPages.") ? ["before", "after"] : key === "layout" && path.startsWith("originalPages.") ? [...MEDIA_LAYOUTS] : key === "type" && path.startsWith("originalPages.")
       ? ["heading", "paragraph", "list", "table", "link"]
       : key === "status" && path.startsWith("blogs.")
         ? ["draft", "published"]
@@ -429,7 +442,7 @@ function RecordEditor({value,path,onChange}:{value:Value;path:string;onChange:(v
   const config: Record<string,Record<string,string[]>> = {
     blogs: {Content:["title","slug","status","description",...(record.kind === "story" ? ["storyPages"] : ["contentHtml", "body"])],"Images & details":["image","imageAlt","kind","author","authorSlug","publishedAt","modifiedAt","category","categorySlug","categories","tags"],SEO:["metaTitle","metaDescription","source","sourceId"]},
     products: {Content:["name","slug","menuCategory","description","body"],"Images & details":["image","imageAlt","finishes","category","collection","segments","applications","specs"],Source:["source"]},
-    originalPages: {Content:["title","description","blocks"],SEO:["metaTitle","metaDescription"],Source:["route","sourceUrl","importedAt"]},
+    originalPages: {Content:["title","description","blocks"],Images:["media"],SEO:["metaTitle","metaDescription"],Source:["route","sourceUrl","importedAt"]},
   };
   const tabs=config[type];
   return <>{tabs && <div className="record-tabs" role="tablist" aria-label="Editing options">{Object.keys(tabs).map(name=><button type="button" role="tab" aria-selected={section===name} key={name} onClick={()=>setSection(name)}>{name}</button>)}</div>}<Field value={value} path={path} onChange={onChange} visibleKeys={tabs?.[section]} /></>;

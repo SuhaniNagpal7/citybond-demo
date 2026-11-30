@@ -45,7 +45,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "products/3d-panels-series",
@@ -209,7 +210,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "",
@@ -594,7 +596,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "3mm-acp-sheet",
@@ -638,7 +641,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "6mm-acp-sheet",
@@ -682,7 +686,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "about",
@@ -1254,6 +1259,85 @@
           "headerRows": 0,
           "href": ""
         }
+      ],
+      "media": [
+        {
+          "at": "original-0008",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/about/about/1987.jpg",
+              "imageAlt": "Mittal Chemplast founded in 1987"
+            }
+          ]
+        },
+        {
+          "at": "original-0011",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/about/about/2001.png",
+              "imageAlt": "Lalit Mittal joined DV Mittal and Co in 2001"
+            }
+          ]
+        },
+        {
+          "at": "original-0014",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/about/about/2012.png",
+              "imageAlt": "Mohit Mittal joined as partner in 2012"
+            }
+          ]
+        },
+        {
+          "at": "original-0018",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/about/about/2015.png",
+              "imageAlt": "Foundation of CityBond in 2015"
+            }
+          ]
+        },
+        {
+          "at": "original-0025",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/about/about/2015-2019.png",
+              "imageAlt": "CityBond growth 2015 to 2019"
+            }
+          ]
+        },
+        {
+          "at": "original-0030",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/about/about/2019-2022.png",
+              "imageAlt": "CityBond expanding wings 2019 to 2022"
+            }
+          ]
+        },
+        {
+          "at": "original-0041",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/about/about/citybond-now.webp",
+              "imageAlt": "CityBond today"
+            }
+          ]
+        }
       ]
     },
     {
@@ -1573,6 +1657,30 @@
           "headerRows": 0,
           "href": ""
         }
+      ],
+      "media": [
+        {
+          "at": "original-0023",
+          "place": "before",
+          "layout": "avatar",
+          "images": [
+            {
+              "image": "/assets/images/architects/samanu.png",
+              "imageAlt": "Samanyu Bhatnagar"
+            }
+          ]
+        },
+        {
+          "at": "original-0025",
+          "place": "before",
+          "layout": "avatar",
+          "images": [
+            {
+              "image": "/assets/images/architects/ankush.png",
+              "imageAlt": "Ankush Mittal"
+            }
+          ]
+        }
       ]
     },
     {
@@ -1693,6 +1801,107 @@
           "rows": [],
           "headerRows": 0,
           "href": "/contact"
+        }
+      ],
+      "media": [
+        {
+          "at": "original-0001",
+          "place": "before",
+          "layout": "captioned",
+          "images": [
+            {
+              "image": "/assets/images/awards/Make%20In%20India%20Icon%20Award-1b.webp",
+              "imageAlt": "CityBond receiving the Make in India Icons Award 2023"
+            }
+          ]
+        },
+        {
+          "at": "original-0002",
+          "place": "before",
+          "layout": "captioned",
+          "images": [
+            {
+              "image": "/assets/images/awards/Make%20In%20India%20Icon%20Award-2b.webp",
+              "imageAlt": "CityBond receiving the Make in India Icons Award 2023"
+            }
+          ]
+        },
+        {
+          "at": "original-0003",
+          "place": "before",
+          "layout": "captioned",
+          "images": [
+            {
+              "image": "/assets/images/awards/Make%20In%20India%20Icon%20Award-1-lion.webp",
+              "imageAlt": "CityBond receiving the Make in India Icons Award 2023"
+            }
+          ]
+        },
+        {
+          "at": "original-0004",
+          "place": "before",
+          "layout": "captioned",
+          "images": [
+            {
+              "image": "/assets/images/awards/Award-citybond-2b.webp",
+              "imageAlt": "CityBond receiving the I am Overbooked Award"
+            }
+          ]
+        },
+        {
+          "at": "original-0005",
+          "place": "before",
+          "layout": "captioned",
+          "images": [
+            {
+              "image": "/assets/images/awards/Award-citybond-5b.webp",
+              "imageAlt": "CityBond at Launch Event PANTOMATH SABRIMALA AIF Delhi, 19th February 2018"
+            }
+          ]
+        },
+        {
+          "at": "original-0006",
+          "place": "before",
+          "layout": "captioned",
+          "images": [
+            {
+              "image": "/assets/images/awards/Award-citybond-3b.webp",
+              "imageAlt": "CityBond at ADF Aluminium expo 2018"
+            }
+          ]
+        },
+        {
+          "at": "original-0007",
+          "place": "before",
+          "layout": "captioned",
+          "images": [
+            {
+              "image": "/assets/images/awards/Award-citybond-1b.webp",
+              "imageAlt": "CityBond receiving the India's Brand and Leading Awards 2018"
+            }
+          ]
+        },
+        {
+          "at": "original-0008",
+          "place": "before",
+          "layout": "captioned",
+          "images": [
+            {
+              "image": "/assets/images/awards/Brand%20Leadership%20Award.webp",
+              "imageAlt": "CityBond receiving the INDIA'S BRAND AND LEADING AWARDS 2018"
+            }
+          ]
+        },
+        {
+          "at": "original-0009",
+          "place": "before",
+          "layout": "captioned",
+          "images": [
+            {
+              "image": "/assets/images/awards/Award-citybond-4b.webp",
+              "imageAlt": "CityBond at archex the architectural expo 2022"
+            }
+          ]
         }
       ]
     },
@@ -2233,7 +2442,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "brand-identity",
@@ -2287,6 +2497,19 @@
           "rows": [],
           "headerRows": 0,
           "href": ""
+        }
+      ],
+      "media": [
+        {
+          "at": "original-0001",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/brand/iocl.jpg",
+              "imageAlt": "Brand identity ACP at IOCL fuel stations"
+            }
+          ]
         }
       ]
     },
@@ -2684,6 +2907,206 @@
           "headerRows": 0,
           "href": ""
         }
+      ],
+      "media": [
+        {
+          "at": "original-0013",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/delhi.png",
+              "imageAlt": "Delhi map"
+            }
+          ]
+        },
+        {
+          "at": "original-0014",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/lucknow.png",
+              "imageAlt": "Lucknow map"
+            }
+          ]
+        },
+        {
+          "at": "original-0015",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/mohali.png",
+              "imageAlt": "Mohali map"
+            }
+          ]
+        },
+        {
+          "at": "original-0016",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Kolkata.png",
+              "imageAlt": "Kolkata map"
+            }
+          ]
+        },
+        {
+          "at": "original-0017",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Bangluru.png",
+              "imageAlt": "Bengaluru map"
+            }
+          ]
+        },
+        {
+          "at": "original-0018",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Cuttack.png",
+              "imageAlt": "Cuttack map"
+            }
+          ]
+        },
+        {
+          "at": "original-0019",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/ranchi.png",
+              "imageAlt": "Ranchi map"
+            }
+          ]
+        },
+        {
+          "at": "original-0020",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Raipur.png",
+              "imageAlt": "Raipur map"
+            }
+          ]
+        },
+        {
+          "at": "original-0021",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/chennai.png",
+              "imageAlt": "Chennai map"
+            }
+          ]
+        },
+        {
+          "at": "original-0022",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/hydrabad.png",
+              "imageAlt": "Hyderabad map"
+            }
+          ]
+        },
+        {
+          "at": "original-0023",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Indore.png",
+              "imageAlt": "Indore map"
+            }
+          ]
+        },
+        {
+          "at": "original-0024",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Nagpur.png",
+              "imageAlt": "Nagpur map"
+            }
+          ]
+        },
+        {
+          "at": "original-0025",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Vijyawada.png",
+              "imageAlt": "Vijayawada map"
+            }
+          ]
+        },
+        {
+          "at": "original-0026",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/delhi.png",
+              "imageAlt": "Hisar map"
+            }
+          ]
+        },
+        {
+          "at": "original-0027",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/delhi.png",
+              "imageAlt": "Gwalior map"
+            }
+          ]
+        },
+        {
+          "at": "original-0028",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/delhi.png",
+              "imageAlt": "Ludhiana map"
+            }
+          ]
+        },
+        {
+          "at": "original-0029",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/jammu.png",
+              "imageAlt": "Jammu map"
+            }
+          ]
+        },
+        {
+          "at": "original-0030",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/jaipur.png",
+              "imageAlt": "Jaipur map"
+            }
+          ]
+        }
       ]
     },
     {
@@ -2949,6 +3372,19 @@
           "rows": [],
           "headerRows": 0,
           "href": ""
+        }
+      ],
+      "media": [
+        {
+          "at": "original-0001",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/career/career.jpg",
+              "imageAlt": "The CityBond team at work"
+            }
+          ]
         }
       ]
     },
@@ -3489,7 +3925,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "contact",
@@ -3797,7 +4234,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "about/clientele",
@@ -3906,6 +4344,19 @@
           "rows": [],
           "headerRows": 0,
           "href": ""
+        }
+      ],
+      "media": [
+        {
+          "at": "original-0001",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/coorporate/sbi.jpg",
+              "imageAlt": "SBI branch with CityBond ACP facade"
+            }
+          ]
         }
       ]
     },
@@ -4446,7 +4897,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "become-a-dealer",
@@ -4544,6 +4996,41 @@
           "rows": [],
           "headerRows": 0,
           "href": ""
+        }
+      ],
+      "media": [
+        {
+          "at": "original-0001",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/products/others/dealership.jpg",
+              "imageAlt": "CityBond dealership"
+            }
+          ]
+        },
+        {
+          "at": "original-0003",
+          "place": "before",
+          "layout": "avatar",
+          "images": [
+            {
+              "image": "/assets/images/testimonial/abhishek.png",
+              "imageAlt": "Abhishek Kumar Singh"
+            }
+          ]
+        },
+        {
+          "at": "original-0005",
+          "place": "before",
+          "layout": "avatar",
+          "images": [
+            {
+              "image": "/assets/images/testimonial/anurag.png",
+              "imageAlt": "Anurag Shroff"
+            }
+          ]
         }
       ]
     },
@@ -5084,7 +5571,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "resources/growth-magazine",
@@ -5259,6 +5747,30 @@
           "rows": [],
           "headerRows": 0,
           "href": ""
+        }
+      ],
+      "media": [
+        {
+          "at": "original-0003",
+          "place": "before",
+          "layout": "captioned",
+          "images": [
+            {
+              "image": "/assets/images/magazine/magazine-jan-march.jpg",
+              "imageAlt": "The Growth Magazine Jan-March 2024 cover"
+            }
+          ]
+        },
+        {
+          "at": "original-0004",
+          "place": "before",
+          "layout": "captioned",
+          "images": [
+            {
+              "image": "/assets/images/magazine/magazine-april-june.jpg",
+              "imageAlt": "The Growth Magazine April-June 2024 cover"
+            }
+          ]
         }
       ]
     },
@@ -5503,7 +6015,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "exterior-facade",
@@ -5546,6 +6059,19 @@
           "rows": [],
           "headerRows": 0,
           "href": ""
+        }
+      ],
+      "media": [
+        {
+          "at": "original-0001",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/exterior/exterior-a.jpg",
+              "imageAlt": "Exterior ACP facade"
+            }
+          ]
         }
       ]
     },
@@ -5732,7 +6258,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "products/gloss-series",
@@ -5941,7 +6468,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "gwalior",
@@ -6480,7 +7008,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "hisar",
@@ -7019,7 +7548,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "products/hpl-sheet",
@@ -7788,7 +8318,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "hyderabad",
@@ -8327,7 +8858,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "indore",
@@ -8866,7 +9398,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "about/infrastructure",
@@ -9093,6 +9626,68 @@
           "headerRows": 0,
           "href": ""
         }
+      ],
+      "media": [
+        {
+          "at": "original-0003",
+          "place": "after",
+          "layout": "logos",
+          "images": [
+            {
+              "image": "/assets/images/certificate/certificate-1.png",
+              "imageAlt": "Shriram Institute"
+            },
+            {
+              "image": "/assets/images/certificate/certificate-2.png",
+              "imageAlt": "UKAS Quality Management"
+            },
+            {
+              "image": "/assets/images/certificate/certificate-3.png",
+              "imageAlt": "IIT Delhi"
+            },
+            {
+              "image": "/assets/images/certificate/certificate-4.png",
+              "imageAlt": "Indian Green Building Council"
+            },
+            {
+              "image": "/assets/images/certificate/certificate-5.png",
+              "imageAlt": "IIT Bombay"
+            }
+          ]
+        },
+        {
+          "at": "original-0004",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/about/about/lab.png",
+              "imageAlt": "Technicians testing ACP samples in the CityBond laboratory"
+            }
+          ]
+        },
+        {
+          "at": "original-0006",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/about/infra/quality.jpg",
+              "imageAlt": "Quality certification at CityBond"
+            }
+          ]
+        },
+        {
+          "at": "original-0013",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/about/infra/rnd.jpg",
+              "imageAlt": "CityBond research and development"
+            }
+          ]
+        }
       ]
     },
     {
@@ -9137,7 +9732,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "jammu",
@@ -9676,7 +10272,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "jaipur",
@@ -10215,7 +10812,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "kolkata",
@@ -10754,7 +11352,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "lalit-mittal",
@@ -10787,7 +11386,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "products/lamio-series",
@@ -10951,7 +11551,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "low-density-poly-ethylene",
@@ -11141,7 +11742,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "lucknow",
@@ -11680,7 +12282,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "ludhiana",
@@ -12219,7 +12822,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "products/marble-series",
@@ -12420,7 +13024,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "products/metallic-series",
@@ -12775,7 +13380,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "products/metacity",
@@ -13770,7 +14376,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "products/mirror-series",
@@ -13917,7 +14524,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "mohali",
@@ -14456,7 +15064,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "mohit-mittal",
@@ -14511,7 +15120,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "network",
@@ -14851,6 +15461,217 @@
           "rows": [],
           "headerRows": 0,
           "href": ""
+        }
+      ],
+      "media": [
+        {
+          "at": "original-0006",
+          "place": "after",
+          "layout": "photo",
+          "images": [
+            {
+              "image": "/assets/images/about/network/network.jpg",
+              "imageAlt": "CityBond dealer and distributor network"
+            }
+          ]
+        },
+        {
+          "at": "original-0008",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/delhi.png",
+              "imageAlt": "Delhi map"
+            }
+          ]
+        },
+        {
+          "at": "original-0009",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/lucknow.png",
+              "imageAlt": "Lucknow map"
+            }
+          ]
+        },
+        {
+          "at": "original-0010",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/mohali.png",
+              "imageAlt": "Mohali map"
+            }
+          ]
+        },
+        {
+          "at": "original-0011",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Kolkata.png",
+              "imageAlt": "Kolkata map"
+            }
+          ]
+        },
+        {
+          "at": "original-0012",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Bangluru.png",
+              "imageAlt": "Bengaluru map"
+            }
+          ]
+        },
+        {
+          "at": "original-0013",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Cuttack.png",
+              "imageAlt": "Cuttack map"
+            }
+          ]
+        },
+        {
+          "at": "original-0014",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/ranchi.png",
+              "imageAlt": "Ranchi map"
+            }
+          ]
+        },
+        {
+          "at": "original-0015",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Raipur.png",
+              "imageAlt": "Raipur map"
+            }
+          ]
+        },
+        {
+          "at": "original-0016",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/chennai.png",
+              "imageAlt": "Chennai map"
+            }
+          ]
+        },
+        {
+          "at": "original-0017",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/hydrabad.png",
+              "imageAlt": "Hyderabad map"
+            }
+          ]
+        },
+        {
+          "at": "original-0018",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Indore.png",
+              "imageAlt": "Indore map"
+            }
+          ]
+        },
+        {
+          "at": "original-0019",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Nagpur.png",
+              "imageAlt": "Nagpur map"
+            }
+          ]
+        },
+        {
+          "at": "original-0020",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/Vijyawada.png",
+              "imageAlt": "Vijayawada map"
+            }
+          ]
+        },
+        {
+          "at": "original-0021",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/delhi.png",
+              "imageAlt": "Hisar map"
+            }
+          ]
+        },
+        {
+          "at": "original-0022",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/delhi.png",
+              "imageAlt": "Gwalior map"
+            }
+          ]
+        },
+        {
+          "at": "original-0023",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/delhi.png",
+              "imageAlt": "Ludhiana map"
+            }
+          ]
+        },
+        {
+          "at": "original-0024",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/jammu.png",
+              "imageAlt": "Jammu map"
+            }
+          ]
+        },
+        {
+          "at": "original-0025",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/location/jaipur.png",
+              "imageAlt": "Jaipur map"
+            }
+          ]
         }
       ]
     },
@@ -15391,7 +16212,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "about/leadership",
@@ -15467,6 +16289,30 @@
           "rows": [],
           "headerRows": 0,
           "href": "/mohit-mittal"
+        }
+      ],
+      "media": [
+        {
+          "at": "original-0001",
+          "place": "before",
+          "layout": "portrait",
+          "images": [
+            {
+              "image": "/assets/images/management/lalit-mittal.jpg",
+              "imageAlt": "Lalit Mittal, Co-Founder and Director"
+            }
+          ]
+        },
+        {
+          "at": "original-0004",
+          "place": "before",
+          "layout": "portrait",
+          "images": [
+            {
+              "image": "/assets/images/management/mohit-mittal.png",
+              "imageAlt": "Mohit Mittal, Co-Founder and Director"
+            }
+          ]
         }
       ]
     },
@@ -16354,7 +17200,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "projects",
@@ -17861,7 +18708,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "raipur",
@@ -18389,7 +19237,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "ranchi",
@@ -18928,7 +19777,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "products/satin-series",
@@ -19092,7 +19942,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "site-map",
@@ -19741,7 +20592,8 @@
           "headerRows": 0,
           "href": "/privacy-policy"
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "products/soffit-panels",
@@ -21107,7 +21959,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "products/solid-series",
@@ -21588,7 +22441,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "products/sparkle-series",
@@ -21738,7 +22592,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "terms",
@@ -22716,7 +23571,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "thank-you",
@@ -22726,7 +23582,8 @@
       "metaDescription": "",
       "sourceUrl": "https://citybond.in/thankyou.php",
       "importedAt": "2026-11-24T23:14:30.497637+00:00",
-      "blocks": []
+      "blocks": [],
+      "media": []
     },
     {
       "route": "visualiser",
@@ -22879,6 +23736,67 @@
           "rows": [],
           "headerRows": 0,
           "href": ""
+        }
+      ],
+      "media": [
+        {
+          "at": "original-0002",
+          "place": "after",
+          "layout": "pair",
+          "images": [
+            {
+              "image": "/assets/images/third-eye-view/3D%20Image.png",
+              "imageAlt": "Third Eye View 3D visualisation of a facade"
+            },
+            {
+              "image": "/assets/images/third-eye-view/actual%20projects.png",
+              "imageAlt": "The same facade as the actual completed project"
+            }
+          ]
+        },
+        {
+          "at": "original-0004",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/third-eye-view/sample.png",
+              "imageAlt": ""
+            }
+          ]
+        },
+        {
+          "at": "original-0005",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/third-eye-view/contact.png",
+              "imageAlt": ""
+            }
+          ]
+        },
+        {
+          "at": "original-0006",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/third-eye-view/3d%20view.png",
+              "imageAlt": ""
+            }
+          ]
+        },
+        {
+          "at": "original-0007",
+          "place": "before",
+          "layout": "icon",
+          "images": [
+            {
+              "image": "/assets/images/third-eye-view/puchase.png",
+              "imageAlt": ""
+            }
+          ]
         }
       ]
     },
@@ -23089,7 +24007,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "vijyawada",
@@ -23628,7 +24547,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     },
     {
       "route": "products/wooden-series",
@@ -24011,7 +24931,8 @@
           "headerRows": 0,
           "href": ""
         }
-      ]
+      ],
+      "media": []
     }
   ],
   "seoPages": [
@@ -37090,5 +38011,6 @@
     }
   ],
   "sourceRevision": 1,
-  "copyRevision": 1
+  "copyRevision": 1,
+  "mediaRevision": 1
 }

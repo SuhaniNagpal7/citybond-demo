@@ -1,7 +1,8 @@
 "use client";
-import { createContext, useContext } from "react";
+import { createContext, Fragment, useContext } from "react";
 import type {
   OriginalBlock,
+  OriginalMedia,
   OriginalPage,
 } from "@/lib/cms/original-copy-schema";
 import Link from "./SiteLink";
@@ -81,6 +82,12 @@ function ProductSpecificationTable({ block, title }: { block: OriginalBlock; tit
   </div>;
 }
 
+/* eslint-disable @next/next/no-img-element */
+function MediaImages({ media }: { media: OriginalMedia }) {
+  return <>{media.images.map((m, n) => <img key={n} src={m.image} alt={m.imageAlt} loading="lazy" />)}</>;
+}
+// Images that frame their block (an award photo above its caption, a city icon beside its name).
+const WRAPPING = new Set(["captioned", "icon"]);
 export function OriginalBlocks({
   blocks,
   title = "",
@@ -88,10 +95,27 @@ export function OriginalBlocks({
   blocks: OriginalBlock[];
   title?: string;
 }) {
+  const media = useOriginalPage()?.media || [];
   return (
     <>
       {blocks.map((b, i) => {
         const key = `${b.id}-${i}`;
+        const here = media.filter(m => m.at === b.id);
+        const wrap = here.find(m => m.place === "before" && WRAPPING.has(m.layout));
+        const group = (m: OriginalMedia, n: number) => <div className={`original-media media-${m.layout}`} key={`${key}-media-${n}`}><MediaImages media={m} /></div>;
+        const before = here.filter(m => m.place === "before" && m !== wrap), after = here.filter(m => m.place === "after");
+        const content = <BlockContent key={key} b={b} k={key} title={title} />;
+        if (!here.length) return content;
+        return <Fragment key={key}>
+          {before.map(group)}
+          {wrap ? <figure className={`original-media media-${wrap.layout}`}><MediaImages media={wrap} /><figcaption>{content}</figcaption></figure> : content}
+          {after.map(group)}
+        </Fragment>;
+      })}
+    </>
+  );
+}
+function BlockContent({ b, k: key, title }: { b: OriginalBlock; k: string; title: string }) {
         if (b.type === "heading") {
           const Heading = b.level <= 2 ? "h2" : "h3";
           return <Heading key={key}>{b.text}</Heading>;
@@ -154,7 +178,4 @@ export function OriginalBlocks({
             <p key={key}>{b.text}</p>
           );
         return <p key={key}>{b.text}</p>;
-      })}
-    </>
-  );
 }

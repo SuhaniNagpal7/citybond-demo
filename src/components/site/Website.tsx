@@ -13,6 +13,7 @@ import {
 } from "react";
 import type { SiteContent, ContentPage, Product } from "@/lib/cms/schema";
 import { EnquiryForm } from "./forms";
+import type { OriginalPage } from "@/lib/cms/original-copy-schema";
 import { SurfaceWaves } from "./SurfaceWaves";
 import { Blog } from "./Blog";
 import { HomeContent } from "./HomeContent";
@@ -890,7 +891,7 @@ function AudienceCopy({ part }: { part: "intro" | "benefits" | "stories" | "call
           <OriginalBlocks blocks={items.slice(1)} title={original.title} />
         </article>)}</div>}
         {stories && <div className="audience-stories">{blocks.slice(1).filter((_, i) => i % 2 === 0).map((block, i) =>
-          <TestimonialCard key={block.id} quote={block.text} name={blocks[i * 2 + 2]?.text || ""} />
+          <TestimonialCard key={block.id} quote={block.text} name={blocks[i * 2 + 2]?.text || ""} image={original.media.find(m => m.at === block.id && m.layout === "avatar")?.images[0]?.image} />
         )}</div>}
         {callback && <Button href="/contact">{heading.text}</Button>}
       </section>;
@@ -1349,7 +1350,7 @@ function ResourceDetail({ r }: { r: SiteContent["resources"][number] }) {
               const destination = c.site.nav.flatMap(item => item.children || []).find(item =>
                 item.label.toLowerCase() === city || item.href.replace(/^\/+|\/+$/g, "").toLowerCase() === city,
               );
-              return <li key={block.id}>{destination ? <Link href={destination.href}>{block.text}</Link> : block.text}</li>;
+              return <li key={block.id}><CityIcon page={original} blockId={block.id} />{destination ? <Link href={destination.href}>{block.text}</Link> : block.text}</li>;
             })}</ul>
           </section>
           {presenceEnd >= 0 && <OriginalBlocks blocks={original.blocks.slice(presenceEnd)} title={r.title} />}
@@ -1454,7 +1455,7 @@ function Network({ embedded = false }: { embedded?: boolean } = {}) {
       {original && supportingCopy.length > 0 && <div className="wrap original-copy network-story"><OriginalBlocks blocks={supportingCopy} title={original.title} /></div>}
       {original && presenceIndex >= 0 && <section className="wrap contact-presence">
         <h2>{original.blocks[presenceIndex].text}</h2>
-        <ul>{original.blocks.slice(presenceIndex + 1, supportIndex >= 0 ? supportIndex : undefined).map(block => <li key={block.id}>{cityHref(block.text) ? <Link href={cityHref(block.text)!}>{block.text}</Link> : block.text}</li>)}</ul>
+        <ul>{original.blocks.slice(presenceIndex + 1, supportIndex >= 0 ? supportIndex : undefined).map(block => <li key={block.id}><CityIcon page={original} blockId={block.id} />{cityHref(block.text) ? <Link href={cityHref(block.text)!}>{block.text}</Link> : block.text}</li>)}</ul>
       </section>}
       {original && supportIndex >= 0 && <div className="wrap original-copy network-support"><OriginalBlocks blocks={original.blocks.slice(supportIndex)} title={original.title} /></div>}
       {!embedded && <ContactSection />}
@@ -1508,9 +1509,14 @@ function MaterialInfoPage({ page }: { page: ContentPage }) {
 }
 function AwardsList() {
   const original = useOriginalPage();
+  if (!original) return null;
+  // Award photos sit above their captions (originalPages media); without photos the captions stay a list.
+  if (original.media.some(m => m.layout === "captioned")) return <div className="original-copy awards-gallery">
+    <OriginalBlocks blocks={original.blocks.filter(block => !(block.type === "link" && block.text === "Load More"))} title={original.title} />
+  </div>;
   return <div className="original-copy">
-    <ul>{original?.blocks.filter(block => block.type === "paragraph").map(block => <li key={block.id}>{block.text}</li>)}</ul>
-    <OriginalBlocks blocks={original?.blocks.filter(block => block.type !== "paragraph") || []} title={original?.title} />
+    <ul>{original.blocks.filter(block => block.type === "paragraph").map(block => <li key={block.id}>{block.text}</li>)}</ul>
+    <OriginalBlocks blocks={original.blocks.filter(block => block.type !== "paragraph")} title={original.title} />
   </div>;
 }
 function CompanyPage({ page }: { page: ContentPage }) {
@@ -1910,6 +1916,11 @@ function VisualizerPage({ page }: { page: ContentPage }) {
     </div>
   );
 }
+/** The small state-map icon restored beside a city name in "Our Presence" lists. */
+function CityIcon({ page, blockId }: { page?: OriginalPage; blockId: string }) {
+  const icon = page?.media.find(m => m.at === blockId && m.layout === "icon")?.images[0];
+  return icon ? <img className="city-icon" src={icon.image} alt="" loading="lazy" /> : null;
+}
 function VisualizerPromo({ eyebrow }: { eyebrow: string }) {
   const c = useContent();
   return <aside className="wrap visualizer-promo">
@@ -1937,7 +1948,10 @@ function Visualiser() {
       <section className="wrap third-eye-layout">
         <div className="third-eye-process">
           {stepsAt >= 0 && <h2>{blocks[stepsAt].text}</h2>}
-          {steps.length > 0 && <ol className="third-eye-steps">{steps.map((step, i) => <li key={step.id}><span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span><p>{step.text}</p></li>)}</ol>}
+          {steps.length > 0 && <ol className="third-eye-steps">{steps.map((step, i) => {
+            const icon = original?.media.find(m => m.at === step.id && m.layout === "icon")?.images[0];
+            return <li key={step.id}><span aria-hidden="true">{icon ? <img src={icon.image} alt="" /> : String(i + 1).padStart(2, "0")}</span><p>{step.text}</p></li>;
+          })}</ol>}
           <p className="third-eye-note">{c.ui.thirdEyeTurnaround}</p>
         </div>
         <div className="third-eye-form">

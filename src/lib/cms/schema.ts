@@ -112,6 +112,7 @@ export const contentSchema = z.object({
   routeRevision: z.literal(2).default(2),
   navRevision: z.literal(3).default(3),
   copyRevision: z.literal(1).default(1),
+  mediaRevision: z.literal(1).default(1),
   productMenuCategories: z.array(short.trim().min(1)).max(80).default([]),
   originalPages: z.array(originalPageSchema).max(150).default([]),
   seoPages: z.array(z.object({path: z.string().max(2000), title: z.string().max(1000), description: text, canonical: safeUrl, robots: short.default("")})).max(1000).default([]),
@@ -332,6 +333,15 @@ export function validateContent(input: unknown) {
     for (const key of ["originalPages", "pages", "projects", "seoPages", "products"] as const)
       if (Array.isArray(raw[key])) fixed[key] = fixCopy(raw[key]);
     raw = { ...raw, ...fixed };
+  }
+  // One-time: restore images from the original website onto pages that have none yet.
+  if (raw.mediaRevision !== 1 && Array.isArray(raw.originalPages)) {
+    raw = { ...raw, mediaRevision: 1, originalPages: (raw.originalPages as { route: string; blocks?: { id: string }[]; media?: unknown[] }[]).map(page => {
+      const media = (seed.originalPages.find(item => item.route === page.route) as { media?: { at: string }[] } | undefined)?.media || [];
+      if (page.media?.length || !media.length) return page;
+      const ids = new Set((page.blocks || []).map(block => block.id));
+      return { ...page, media: media.filter(item => ids.has(item.at)) };
+    }) };
   }
   // The footer is navy, so the dark lockup (the earlier default) is swapped for the white one.
   const site = raw.site && typeof raw.site === "object" ? raw.site as Record<string, unknown> : undefined;

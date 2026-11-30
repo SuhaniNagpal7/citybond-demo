@@ -45,6 +45,8 @@ export function importOriginalCopy(content: SiteContent) {
       metaDescription: record.metaDescription,
       sourceUrl: record.sourceUrl,
       importedAt: captured.fetchedAt,
+      // Re-importing the source wording keeps images the owner placed on the page.
+      media: next.originalPages.find((p) => p.route === route)?.media ?? [],
       blocks: record.blocks.map((b) => ({
         ...b,
         href:
