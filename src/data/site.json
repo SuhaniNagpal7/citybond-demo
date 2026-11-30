@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "routeRevision": 2,
-  "navRevision": 2,
+  "navRevision": 3,
   "originalPages": [
     {
       "route": "4mm-acp-sheet",
@@ -26314,6 +26314,16 @@
             "group": "For you"
           },
           {
+            "label": "Visualizer",
+            "href": "/visualizer",
+            "group": "Planning tools"
+          },
+          {
+            "label": "Third Eye View",
+            "href": "/third-eye-view",
+            "group": "Planning tools"
+          },
+          {
             "label": "Privacy policy",
             "href": "/privacy-policy",
             "group": "Website information"
@@ -26619,7 +26629,7 @@
     "productsUsed": "Products used",
     "projectEnquiry": "Project enquiry",
     "footerNavigation": "Footer navigation",
-    "visualizerEyebrow": "CityBond / Third Eye View",
+    "visualizerEyebrow": "CityBond / Exterior visualizer",
     "visualizerTitle": "Your exterior. A new possibility.",
     "visualizerDescription": "Choose your finish, share your exterior and see your space take on a new character.",
     "visualizerPhotoStep": "Your photo",
@@ -26685,9 +26695,10 @@
     "visualizerInstructions": "About Third Eye View",
     "thirdEyeTurnaround": "Our team prepares the drawing in-house, which usually takes 3–4 days.",
     "thirdEyeVisualizerEyebrow": "Need a quick look first?",
-    "thirdEyeVisualizerTitle": "Try the instant visualizer",
-    "thirdEyeVisualizerText": "Upload a photo of your building and preview CityBond finishes on its facade in seconds.",
-    "thirdEyeVisualizerCta": "Open the visualizer",
+    "visualizerPromoTitle": "Try the instant visualizer",
+    "visualizerPromoText": "Upload a photo of your building and preview CityBond finishes on its facade in seconds.",
+    "visualizerPromoCta": "Open the visualizer",
+    "planningTools": "Planning tools",
     "visualizerCollection": "Material collection",
     "homeCertificationsImage": "/assets/images/homepage/certificate.webp",
     "homeCertificationsImageAlt": "Certifications and standards for CityBond ACP",
@@ -32951,6 +32962,7 @@
         "products",
         "collections",
         "about",
+        "visualiser",
         "technical",
         "brands",
         "testimonials",
@@ -32983,6 +32995,7 @@
         "about",
         "brands",
         "resources",
+        "visualiser",
         "projects",
         "collections",
         "contact"
@@ -33015,6 +33028,7 @@
         "resources",
         "products",
         "collections",
+        "visualiser",
         "testimonials",
         "contact"
       ]
@@ -33044,6 +33058,7 @@
         "collections",
         "resources",
         "network",
+        "visualiser",
         "brands",
         "testimonials",
         "contact"

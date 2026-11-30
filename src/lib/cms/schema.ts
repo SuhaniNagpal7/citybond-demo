@@ -109,7 +109,7 @@ export const contentSchema = z.object({
   schemaVersion: z.literal(1),
   sourceRevision: z.literal(1).default(1),
   routeRevision: z.literal(2).default(2),
-  navRevision: z.literal(2).default(2),
+  navRevision: z.literal(3).default(3),
   productMenuCategories: z.array(short.trim().min(1)).max(80).default([]),
   originalPages: z.array(originalPageSchema).max(150).default([]),
   seoPages: z.array(z.object({path: z.string().max(2000), title: z.string().max(1000), description: text, canonical: safeUrl, robots: short.default("")})).max(1000).default([]),
@@ -288,22 +288,38 @@ export function validateContent(input: unknown) {
       brands:seed.brands,testimonials:seed.testimonials,
     };
   }
-  // One-time menu updates for stored content (each step is safe to repeat):
+  // One-time menu and layout updates for stored content (each step is safe to repeat):
   // 1. the sitemap moves from the Resources menu to a footer link;
-  // 2. a top-level Visualizer link and its page are added after Our network.
-  if (raw.navRevision !== 2 && raw.site && typeof raw.site === "object") {
-    const site = raw.site as { nav?: { href: string; children?: { href: string }[] }[]; footerLinks?: { href: string }[] };
+  // 2. a top-level Visualizer link and its page are added after Our network;
+  // 3. Resources gains a Planning tools group, every journey shows the visualizer,
+  //    and the visualizer no longer carries the Third Eye View label.
+  if (raw.navRevision !== 3 && raw.site && typeof raw.site === "object") {
+    type NavItem = { href: string; children?: { href: string }[] };
+    const site = raw.site as { nav?: NavItem[]; footerLinks?: { href: string }[] };
     const footerLinks = Array.isArray(site.footerLinks) ? site.footerLinks : [];
-    let nav: unknown[] | undefined = Array.isArray(site.nav) ? site.nav.map(item => Array.isArray(item.children) ? { ...item, children: item.children.filter(child => child.href !== "/sitemap.html") } : item) : site.nav;
+    let nav: NavItem[] | undefined = Array.isArray(site.nav) ? site.nav.map(item => Array.isArray(item.children) ? { ...item, children: item.children.filter(child => child.href !== "/sitemap.html") } : item) : site.nav;
     const visualizerLink = seed.site.nav.find(item => item.href === "/visualizer");
-    if (nav && visualizerLink && !(nav as { href: string }[]).some(item => item.href === "/visualizer")) {
-      const network = (nav as { href: string }[]).findIndex(item => item.href === "/network");
+    if (nav && visualizerLink && !nav.some(item => item.href === "/visualizer")) {
+      const network = nav.findIndex(item => item.href === "/network");
       nav = network >= 0 ? [...nav.slice(0, network + 1), visualizerLink, ...nav.slice(network + 1)] : [...nav, visualizerLink];
     }
+    const planningTools = (seed.site.nav.find(item => item.href === "/resources")?.children || []).filter(child => child.group === "Planning tools");
+    if (nav) nav = nav.map(item => item.href === "/resources" && Array.isArray(item.children) && !item.children.some(child => child.href === "/visualizer") ? { ...item, children: [...item.children, ...planningTools] } : item);
     const pages = Array.isArray(raw.pages) ? raw.pages as { slug: string }[] : undefined;
     const visualizerPage = seed.pages.find(page => page.slug === "visualizer");
-    raw = { ...raw, navRevision: 2,
+    const roles = Array.isArray(raw.roles) ? (raw.roles as { id: string; sections?: string[] }[]).map(role => {
+      const seedSections = seed.roles.find(item => item.id === role.id)?.sections as string[] | undefined;
+      if (!Array.isArray(role.sections) || role.sections.includes("visualiser") || !seedSections?.includes("visualiser")) return role;
+      // Place it after the same section as in the seed journey, else just before contact.
+      const before = seedSections[seedSections.indexOf("visualiser") - 1];
+      const contact = role.sections.indexOf("contact");
+      const index = !before ? 0 : role.sections.includes(before) ? role.sections.indexOf(before) + 1 : contact >= 0 ? contact : role.sections.length;
+      return { ...role, sections: [...role.sections.slice(0, index), "visualiser", ...role.sections.slice(index)] };
+    }) : raw.roles;
+    const ui = raw.ui && typeof raw.ui === "object" ? raw.ui as Record<string, unknown> : undefined;
+    raw = { ...raw, navRevision: 3, roles,
       ...(pages && visualizerPage && !pages.some(page => page.slug === "visualizer") ? { pages: [...pages, visualizerPage] } : {}),
+      ...(ui?.visualizerEyebrow === "CityBond / Third Eye View" ? { ui: { ...ui, visualizerEyebrow: seed.ui.visualizerEyebrow } } : {}),
       site: { ...site, nav,
         footerLinks: footerLinks.some(link => link.href === "/sitemap.html") ? footerLinks : [...footerLinks, { label: "Sitemap", href: "/sitemap.html", group: "Information" }],
       } };

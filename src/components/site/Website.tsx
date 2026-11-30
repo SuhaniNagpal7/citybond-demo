@@ -944,7 +944,7 @@ function AudiencePage({ role }: { role: SiteContent["roles"][number] }) {
     projects: <ProjectSection linkBelow categories={role.projectCategories} />,
     products: <AudienceProducts />,
     about: <><AudienceCopy part="benefits" /><AboutSection /></>,
-    visualiser: <FeatureSection type="visualiser" />,
+    visualiser: <section className="journey-visualizer"><WallVisualizer content={c} /></section>,
     network: <Network embedded />,
     resources: <ResourcesSection linkBelow />,
     contact: <ContactSection />,
@@ -1316,6 +1316,7 @@ function Resources() {
             ))}
         </div>
       </section>
+      <VisualizerPromo eyebrow={c.ui.planningTools} />
     </div>
   );
 }
@@ -1909,6 +1910,17 @@ function VisualizerPage({ page }: { page: ContentPage }) {
     </div>
   );
 }
+function VisualizerPromo({ eyebrow }: { eyebrow: string }) {
+  const c = useContent();
+  return <aside className="wrap visualizer-promo">
+    <div>
+      <p className="eyebrow">{eyebrow}</p>
+      <h2>{c.ui.visualizerPromoTitle}</h2>
+      <p>{c.ui.visualizerPromoText}</p>
+    </div>
+    <Button href="/visualizer">{c.ui.visualizerPromoCta}</Button>
+  </aside>;
+}
 function Visualiser() {
   // Third Eye View: CityBond's in-house drawing service, kept separate from the instant visualizer.
   const c = useContent();
@@ -1933,14 +1945,7 @@ function Visualiser() {
           <EnquiryForm c={c} type="third-eye" />
         </div>
       </section>
-      <aside className="wrap third-eye-visualizer">
-        <div>
-          <p className="eyebrow">{c.ui.thirdEyeVisualizerEyebrow}</p>
-          <h2>{c.ui.thirdEyeVisualizerTitle}</h2>
-          <p>{c.ui.thirdEyeVisualizerText}</p>
-        </div>
-        <Button href="/visualizer">{c.ui.thirdEyeVisualizerCta}</Button>
-      </aside>
+      <VisualizerPromo eyebrow={c.ui.thirdEyeVisualizerEyebrow} />
     </div>
   );
 }
