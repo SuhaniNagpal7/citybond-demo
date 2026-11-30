@@ -831,19 +831,32 @@ function Brands() {
     </section>
   ) : null;
 }
+function splitLead(quote: string) {
+  const match = quote.trim().match(/^([\s\S]+?[.!?])\s+([\s\S]+)$/);
+  return match ? [match[1], match[2]] : [quote.trim(), ""];
+}
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join("").toUpperCase();
+function TestimonialCard({ quote, name, detail, image, imageAlt }: { quote: string; name: string; detail?: string; image?: string; imageAlt?: string }) {
+  const [lead, rest] = splitLead(quote);
+  return <figure className="testimonial-card">
+    <svg className="testimonial-mark" viewBox="0 0 48 36" aria-hidden="true"><path d="M0 36V21.6C0 8.4 6.2 1.2 18.6 0l1.8 5.4C13.6 7 10.4 10.8 10.2 16.2H19.8V36H0Zm28.2 0V21.6C28.2 8.4 34.4 1.2 46.8 0l1.2 5.4c-6.8 1.6-10 5.4-10.2 10.8H48V36H28.2Z" /></svg>
+    <blockquote>
+      <p className="testimonial-lead">{lead}</p>
+      {rest && <p>{rest}</p>}
+    </blockquote>
+    <figcaption>
+      {image ? <Photo src={image} alt={imageAlt || name} /> : <span className="testimonial-initials" aria-hidden="true">{initials(name)}</span>}
+      <span><strong>{name}</strong>{detail && <span>{detail}</span>}</span>
+    </figcaption>
+  </figure>;
+}
 function Testimonials() {
   const c = useContent();
   return c.testimonials.length ? (
     <section className="wrap section testimonials">
       {c.testimonials.map((t, i) => (
-        <blockquote key={i}>
-          <p>“{t.quote}”</p>
-          <footer>
-            {t.image && <Photo src={t.image} alt={t.imageAlt} />}
-            <strong>{t.name}</strong>
-            <span>{t.company}</span>
-          </footer>
-        </blockquote>
+        <TestimonialCard key={i} quote={t.quote} name={t.name} image={t.image} imageAlt={t.imageAlt}
+          detail={t.company.startsWith(`${t.name}, `) ? t.company.slice(t.name.length + 2) : t.company === t.name ? undefined : t.company} />
       ))}
     </section>
   ) : null;
@@ -876,9 +889,9 @@ function AudienceCopy({ part }: { part: "intro" | "benefits" | "stories" | "call
           <span className="eyebrow">{items[0].text}</span>
           <OriginalBlocks blocks={items.slice(1)} title={original.title} />
         </article>)}</div>}
-        {stories && <div className="audience-stories">{blocks.slice(1).filter((_, i) => i % 2 === 0).map((block, i) => <blockquote key={block.id}>
-          <p>{block.text}</p><footer>{blocks[i * 2 + 2]?.text}</footer>
-        </blockquote>)}</div>}
+        {stories && <div className="audience-stories">{blocks.slice(1).filter((_, i) => i % 2 === 0).map((block, i) =>
+          <TestimonialCard key={block.id} quote={block.text} name={blocks[i * 2 + 2]?.text || ""} />
+        )}</div>}
         {callback && <Button href="/contact">{heading.text}</Button>}
       </section>;
     })}

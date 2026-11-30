@@ -16,9 +16,6 @@
 .audience-benefits h3 { font-family: var(--font-sans); font-size: 25px; margin-block: 12px; }
 .audience-benefits p { font-size: 17px; line-height: 1.7; }
 .audience-stories { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
-.audience-stories blockquote { margin: 8px 0 0; padding: 24px; background: #f7f7fa; border-left: 2px solid var(--ink); }
-.audience-stories p { font-size: 18px; line-height: 1.7; }
-.audience-stories footer { font-size: 15px; line-height: 1.6; margin-top: 20px; color: var(--muted); }
 .audience-callback { display: flex; align-items: center; justify-content: space-between; gap: 40px; }
 .audience-callback .button { flex-shrink: 0; }
 .site-shell .audience-page .section { padding-block: 48px; }
@@ -64,6 +61,119 @@
   .site-shell .audience-page .project-grid { grid-template-columns: 1fr; }
   .site-shell .audience-page .section { padding-block: 32px; }
   .audience-page .feature-inner { padding-block: 32px; }
-  .audience-stories blockquote { padding: 20px; }
   .audience-copy-section { padding-block: 24px; }
+}
+
+/* Partner logos: larger, evenly sized tiles */
+.site-shell .brands > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  padding-top: 32px;
+}
+.site-shell .brands > div > span {
+  flex: 0 0 calc((100% - 5 * 20px) / 6);
+  display: grid;
+  place-items: center;
+  aspect-ratio: 232 / 120;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.site-shell .brands > div > span:hover { border-color: var(--brand-lavender); transform: translateY(-2px); }
+.site-shell .brands img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.home-brands img { max-width: 220px; max-height: 104px; mix-blend-mode: multiply; }
+
+/* Testimonials: visual cards with a lead line, avatar and quote mark */
+.site-shell .testimonials,
+.audience-stories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.site-shell .testimonials { padding-top: 24px; }
+.testimonial-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 36px 32px 28px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 18px 40px -28px rgb(32 30 87 / 0.35);
+  overflow: hidden;
+}
+.testimonial-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--brand-navy), var(--brand-lavender));
+}
+.testimonial-mark { width: 40px; height: 30px; fill: var(--brand-red); margin-bottom: 20px; }
+.testimonial-card blockquote { margin: 0; padding: 0; border: 0; flex: 1; }
+.site-shell .testimonial-card blockquote p,
+.testimonial-card blockquote p {
+  margin: 0;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.site-shell .testimonial-card blockquote .testimonial-lead,
+.testimonial-card blockquote .testimonial-lead {
+  margin-bottom: 12px;
+  font-size: clamp(20px, 1.7vw, 24px);
+  line-height: 1.35;
+  color: var(--ink);
+}
+.testimonial-card figcaption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.testimonial-card figcaption img,
+.testimonial-initials {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.testimonial-card .testimonial-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  background: var(--brand-navy);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.testimonial-card figcaption > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.testimonial-card figcaption strong { color: var(--ink); font-size: 15px; line-height: 1.35; }
+.testimonial-card figcaption span span { color: var(--muted); font-size: 13px; }
+
+@media (max-width: 900px) {
+  .site-shell .brands > div { gap: 12px; }
+  .site-shell .brands > div > span { flex-basis: calc((100% - 2 * 12px) / 3); border-radius: 10px; }
+  .site-shell .testimonials, .audience-stories { grid-template-columns: 1fr; gap: 16px; }
+  .testimonial-card { padding: 28px 22px 22px; border-radius: 16px; }
 }
