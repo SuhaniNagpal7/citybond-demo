@@ -1,3 +1,4 @@
+import { fixCopy } from "./copy-fixes";
 import { z } from "zod";
 import seed from "@/data/site.json";
 import { cleanArticleHtml } from "./rich-text";
@@ -110,6 +111,7 @@ export const contentSchema = z.object({
   sourceRevision: z.literal(1).default(1),
   routeRevision: z.literal(2).default(2),
   navRevision: z.literal(3).default(3),
+  copyRevision: z.literal(1).default(1),
   productMenuCategories: z.array(short.trim().min(1)).max(80).default([]),
   originalPages: z.array(originalPageSchema).max(150).default([]),
   seoPages: z.array(z.object({path: z.string().max(2000), title: z.string().max(1000), description: text, canonical: safeUrl, robots: short.default("")})).max(1000).default([]),
@@ -323,6 +325,13 @@ export function validateContent(input: unknown) {
       site: { ...site, nav,
         footerLinks: footerLinks.some(link => link.href === "/sitemap.html") ? footerLinks : [...footerLinks, { label: "Sitemap", href: "/sitemap.html", group: "Information" }],
       } };
+  }
+  // One-time spelling fixes in imported copy (see copy-fixes.ts); later owner edits are kept.
+  if (raw.copyRevision !== 1) {
+    const fixed: Record<string, unknown> = { copyRevision: 1 };
+    for (const key of ["originalPages", "pages", "projects", "seoPages", "products"] as const)
+      if (Array.isArray(raw[key])) fixed[key] = fixCopy(raw[key]);
+    raw = { ...raw, ...fixed };
   }
   // The footer is navy, so the dark lockup (the earlier default) is swapped for the white one.
   const site = raw.site && typeof raw.site === "object" ? raw.site as Record<string, unknown> : undefined;
