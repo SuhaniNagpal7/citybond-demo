@@ -109,6 +109,7 @@ export const contentSchema = z.object({
   schemaVersion: z.literal(1),
   sourceRevision: z.literal(1).default(1),
   routeRevision: z.literal(2).default(2),
+  navRevision: z.literal(1).default(1),
   productMenuCategories: z.array(short.trim().min(1)).max(80).default([]),
   originalPages: z.array(originalPageSchema).max(150).default([]),
   seoPages: z.array(z.object({path: z.string().max(2000), title: z.string().max(1000), description: text, canonical: safeUrl, robots: short.default("")})).max(1000).default([]),
@@ -286,6 +287,15 @@ export function validateContent(input: unknown) {
       blog:{...(raw.blog && typeof raw.blog === "object" ? raw.blog : seed.blog),postsPerPage:8},
       brands:seed.brands,testimonials:seed.testimonials,
     };
+  }
+  // One-time menu tidy-up: the sitemap moves from the Resources menu to a footer link.
+  if (raw.navRevision !== 1 && raw.site && typeof raw.site === "object") {
+    const site = raw.site as { nav?: { children?: { href: string }[] }[]; footerLinks?: { href: string }[] };
+    const footerLinks = Array.isArray(site.footerLinks) ? site.footerLinks : [];
+    raw = { ...raw, navRevision: 1, site: { ...site,
+      nav: Array.isArray(site.nav) ? site.nav.map(item => Array.isArray(item.children) ? { ...item, children: item.children.filter(child => child.href !== "/sitemap.html") } : item) : site.nav,
+      footerLinks: footerLinks.some(link => link.href === "/sitemap.html") ? footerLinks : [...footerLinks, { label: "Sitemap", href: "/sitemap.html", group: "Information" }],
+    } };
   }
   // The footer is navy, so the dark lockup (the earlier default) is swapped for the white one.
   const site = raw.site && typeof raw.site === "object" ? raw.site as Record<string, unknown> : undefined;

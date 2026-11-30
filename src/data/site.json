@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "routeRevision": 2,
+  "navRevision": 1,
   "originalPages": [
     {
       "route": "4mm-acp-sheet",
@@ -26313,11 +26314,6 @@
             "group": "For you"
           },
           {
-            "label": "All website pages",
-            "href": "/sitemap.html",
-            "group": "Website information"
-          },
-          {
             "label": "Privacy policy",
             "href": "/privacy-policy",
             "group": "Website information"
@@ -26495,6 +26491,11 @@
       {
         "label": "Terms",
         "href": "/terms",
+        "group": "Information"
+      },
+      {
+        "label": "Sitemap",
+        "href": "/sitemap.html",
         "group": "Information"
       }
     ],
