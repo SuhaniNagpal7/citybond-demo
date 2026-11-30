@@ -728,6 +728,7 @@ export function Portal({ authenticated }: { authenticated: boolean }) {
                     "dealer",
                     "sample",
                     "visualiser",
+                    "third-eye",
                     "career",
                     "quiz",
                   ].map((t) => (

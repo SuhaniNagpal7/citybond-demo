@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     if (data.product && !content.products.some(product => product.slug === data.product))
       return Response.json({ error: "Choose a collection from the list.", fields: { product: "Choose a collection from the list." } }, { status: 400 });
     const file = form.get("file");
-    if (data.type === "visualiser" && (!(file instanceof File) || !file.size))
+    if ((data.type === "visualiser" || data.type === "third-eye") && (!(file instanceof File) || !file.size))
       return Response.json({ error: "Upload a photo of your building.", fields: { attachment: "Choose a building photo." } }, { status: 400 });
     if (!(await allowAttempt("enquiry", clientIp(request), 5, 60 * 60 * 1000)))
       return Response.json(

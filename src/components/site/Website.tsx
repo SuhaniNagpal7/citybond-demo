@@ -1910,14 +1910,37 @@ function VisualizerPage({ page }: { page: ContentPage }) {
   );
 }
 function Visualiser() {
+  // Third Eye View: CityBond's in-house drawing service, kept separate from the instant visualizer.
   const c = useContent();
   const original = useOriginalPage();
+  const blocks = original?.blocks || [];
+  const stepsAt = blocks.findIndex(block => block.type === "heading" && /use our service/i.test(block.text));
+  const uploadAt = blocks.findIndex(block => block.type === "heading" && /upload/i.test(block.text));
+  const intro = blocks.slice(0, stepsAt >= 0 ? stepsAt : 2);
+  const steps = stepsAt >= 0 ? blocks.slice(stepsAt + 1, uploadAt > stepsAt ? uploadAt : undefined).filter(block => block.type === "paragraph") : [];
   return (
-    <div className="planning-page visualiser-page">
+    <div className="planning-page visualiser-page third-eye-page">
       <Intro page={c.pages.find((p) => p.slug === "visualiser")!} />
-      {original && <div className="original-copy wrap planning-introduction"><OriginalBlocks blocks={original.blocks.slice(0, 2)} title={original.title} /></div>}
-      <WallVisualizer content={c} heading={false} />
-      {original && <details className="wrap original-copy section"><summary>{c.ui.visualizerInstructions}</summary><OriginalBlocks blocks={original.blocks.slice(2)} title={original.title} /></details>}
+      {intro.length > 0 && <div className="original-copy wrap planning-introduction"><OriginalBlocks blocks={intro} title={original!.title} /></div>}
+      <section className="wrap third-eye-layout">
+        <div className="third-eye-process">
+          {stepsAt >= 0 && <h2>{blocks[stepsAt].text}</h2>}
+          {steps.length > 0 && <ol className="third-eye-steps">{steps.map((step, i) => <li key={step.id}><span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span><p>{step.text}</p></li>)}</ol>}
+          <p className="third-eye-note">{c.ui.thirdEyeTurnaround}</p>
+        </div>
+        <div className="third-eye-form">
+          <h2>{uploadAt >= 0 ? blocks[uploadAt].text : c.ui.file}</h2>
+          <EnquiryForm c={c} type="third-eye" />
+        </div>
+      </section>
+      <aside className="wrap third-eye-visualizer">
+        <div>
+          <p className="eyebrow">{c.ui.thirdEyeVisualizerEyebrow}</p>
+          <h2>{c.ui.thirdEyeVisualizerTitle}</h2>
+          <p>{c.ui.thirdEyeVisualizerText}</p>
+        </div>
+        <Button href="/visualizer">{c.ui.thirdEyeVisualizerCta}</Button>
+      </aside>
     </div>
   );
 }

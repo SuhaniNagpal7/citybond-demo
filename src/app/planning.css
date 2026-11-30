@@ -42,3 +42,24 @@
 .enquiry-form .field-error { display: block; color: #a01b24; font-size: 13px; line-height: 1.5; margin-top: 6px; }
 .enquiry-form [aria-invalid="true"] { border-color: #a01b24; }
 .enquiry-form .form-status[role="alert"] { color: #a01b24; }
+
+/* Third Eye View: service steps beside the request form, then a pointer to the instant visualizer */
+.third-eye-layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 56px; align-items: start; padding-block: 8px 64px; }
+.third-eye-layout h2 { font-family: var(--font-sans); font-size: 26px; font-weight: 500; line-height: 1.25; margin: 0 0 24px; color: var(--ink); }
+.third-eye-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.third-eye-steps li { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 16px; padding: 16px 20px; background: #f7f7fa; border: 1px solid var(--line); border-radius: 14px; }
+.third-eye-steps li > span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--brand-navy); color: #fff; font-size: 16px; font-weight: 600; letter-spacing: 0.04em; }
+.planning-page .third-eye-steps p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink); }
+.planning-page .third-eye-note { margin: 20px 0 0; padding-left: 14px; border-left: 3px solid var(--brand-red); font-size: 15px; line-height: 1.6; color: var(--muted); }
+.third-eye-form h2 { margin-bottom: 20px; }
+.third-eye-visualizer { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-bottom: 72px; padding: 36px 40px; border-radius: 20px; background: linear-gradient(115deg, #25225e, #17153f); color: #fff; }
+.third-eye-visualizer .eyebrow { color: var(--brand-lavender); }
+.third-eye-visualizer h2 { margin: 8px 0 8px; color: #fff; font-size: clamp(26px, 2.6vw, 36px); }
+.planning-page .third-eye-visualizer p:not(.eyebrow) { margin: 0; max-width: 52ch; color: #d4d2e5; font-size: 16px; }
+.third-eye-visualizer .button { flex: none; background: #fff; color: var(--ink); }
+@media (max-width: 900px) {
+  .third-eye-layout { grid-template-columns: 1fr; gap: 32px; padding-bottom: 48px; }
+  .third-eye-steps li { grid-template-columns: 44px 1fr; padding: 14px 16px; }
+  .third-eye-steps li > span { width: 44px; height: 44px; font-size: 14px; }
+  .third-eye-visualizer { flex-direction: column; align-items: flex-start; padding: 28px 22px; margin-bottom: 48px; }
+}

@@ -15,7 +15,7 @@ export function EnquiryForm({
   context = {},
 }: {
   c: SiteContent;
-  type: "contact" | "sample" | "dealer" | "career" | "visualiser" | "quiz";
+  type: "contact" | "sample" | "dealer" | "career" | "visualiser" | "third-eye" | "quiz";
   product?: string;
   message?: string;
   useCase?: string;
@@ -162,7 +162,7 @@ export function EnquiryForm({
           defaultValue={message}
         />
       </label>
-      {["visualiser", "career"].includes(type) && (
+      {["visualiser", "third-eye", "career"].includes(type) && (
         <label className="file-field">
           {type === "career" ? c.ui.resume : c.ui.file}
           <input
@@ -173,7 +173,7 @@ export function EnquiryForm({
                 ? "application/pdf,image/jpeg,image/png,image/webp,image/avif"
                 : "image/jpeg,image/png,image/webp,image/avif"
             }
-            required={type === "visualiser"}
+            required={type === "visualiser" || type === "third-eye"}
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f && f.size > 3500000) {

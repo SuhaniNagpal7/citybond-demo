@@ -395,7 +395,7 @@ export const enquirySchema = z.object({
     .refine(value => value.replace(/\D/g, "").length >= 7, "Enter a valid phone number."),
   city: z.string().trim().min(2).max(160),
   role: z.string().trim().max(120).default(""),
-  type: z.enum(["contact", "dealer", "sample", "visualiser", "career", "quiz"]),
+  type: z.enum(["contact", "dealer", "sample", "visualiser", "third-eye", "career", "quiz"]),
   product: z.string().max(200).default(""),
   message: z.string().max(4000).default(""),
   context: z.record(z.string().max(100), z.string().max(1000)).refine(v => Object.keys(v).length <= 20).default({}),
