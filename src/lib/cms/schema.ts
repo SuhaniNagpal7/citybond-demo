@@ -117,7 +117,7 @@ export const contentSchema = z.object({
     tagline: short,
     logo: image,
     storyLogo: image.default("/citybond/story-logo.png"),
-    footerLogo: image.default("/citybond/brand-lockup.svg"),
+    footerLogo: image.default("/citybond/brand-lockup-white.svg"),
     headerStyle: z.enum(["white", "tinted"]).default("tinted"),
     phone: short,
     email: short,
@@ -287,6 +287,10 @@ export function validateContent(input: unknown) {
       brands:seed.brands,testimonials:seed.testimonials,
     };
   }
+  // The footer is navy, so the dark lockup (the earlier default) is swapped for the white one.
+  const site = raw.site && typeof raw.site === "object" ? raw.site as Record<string, unknown> : undefined;
+  if (site && (!site.footerLogo || site.footerLogo === "/citybond/brand-lockup.svg"))
+    raw = { ...raw, site: { ...site, footerLogo: "/citybond/brand-lockup-white.svg" } };
   const c = contentSchema.parse({
     ...raw,
     ...(raw.routeRevision !== 2

@@ -6,7 +6,7 @@
 .footer-signature { position: relative; height: 0; pointer-events: none; }
 .footer-folds { position: absolute; right: 0; bottom: 0; display: block; width: 80px; max-width: 25%; filter: drop-shadow(-8px 0 12px #0c0a2933); }
 .footer-directory { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 1.7fr) minmax(200px, .85fr); gap: 36px; padding-block: 44px 32px; }
-.artistic-footer .footer-wordmark { width: min(280px, 100%); background: white; padding: 18px; border-radius: 2px; box-shadow: 5px 5px 0 #ffffff0d; }
+.artistic-footer .footer-wordmark { width: min(280px, 100%); background: none; padding: 0; border-radius: 0; box-shadow: none; }
 .footer-brand > p { max-width: 28ch; font-size: 15px; line-height: 1.7; margin-top: 20px; color: #d4d2e5; }
 .footer-navigation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .artistic-footer h3 { font-family: var(--font-sans); font-size: 15px; font-weight: 500; line-height: 1.4; color: #bdb9db; margin: 0 0 18px; }
