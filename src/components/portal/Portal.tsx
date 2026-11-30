@@ -767,7 +767,7 @@ export function Portal({ authenticated }: { authenticated: boolean }) {
                         .map(([k, v]) => (
                           <div key={k}>
                             <dt>{label(k)}</dt>
-                            <dd>{(typeof v === "object" ? JSON.stringify(v) : String(v))}</dd>
+                            <dd>{typeof v === "boolean" ? (v ? "Yes" : "No") : typeof v === "object" ? JSON.stringify(v) : String(v)}</dd>
                           </div>
                         ))}
                     </dl>

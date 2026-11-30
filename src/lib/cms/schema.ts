@@ -418,8 +418,12 @@ export const enquirySchema = z.object({
   useCase: z.string().max(400).default(""),
   source: z.string().max(300).regex(/^(?:\/(?!\/)[a-zA-Z0-9_./%-]*)?$/).default(""),
   consent: z.literal(true),
+  // Separate opt-in for marketing emails (e.g. Mailchimp). Required to use the visualizer.
+  marketingConsent: z.boolean().default(false),
   website: z.string().max(200).default(""),
 }).superRefine((data, ctx) => {
   if (data.type !== "career" && !data.role)
     ctx.addIssue({ code: "custom", path: ["role"], message: "Choose your role." });
+  if (data.type === "visualiser" && !data.marketingConsent)
+    ctx.addIssue({ code: "custom", path: ["marketingConsent"], message: "Agree to receive marketing emails to use the visualizer." });
 });

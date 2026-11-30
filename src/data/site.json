@@ -26560,6 +26560,7 @@
     "product": "Preferred collection",
     "message": "Tell us about your project",
     "consent": "I agree to be contacted about this request and have read the privacy notice.",
+    "marketingConsent": "I agree to receive marketing emails from CityBond about products, offers and updates. I can unsubscribe at any time.",
     "submit": "Send your request",
     "sending": "Sending…",
     "success": "Your request has been received. Keep this reference for your records:",

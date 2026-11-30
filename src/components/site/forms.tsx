@@ -67,6 +67,7 @@ export function EnquiryForm({
         useCase,
         source: window.location.pathname,
         consent: values.get("consent") === "on",
+        marketingConsent: values.get("marketingConsent") === "on",
         website: values.get("website") || "",
       };
       const body = new FormData();
@@ -197,6 +198,7 @@ export function EnquiryForm({
         <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
       <div className="enquiry-submit-row">
+      <div className="consent-group">
       <label className="consent">
         <input type="checkbox" name="consent" required />
         <span>
@@ -206,6 +208,11 @@ export function EnquiryForm({
           </Link>
         </span>
       </label>
+      <label className="consent">
+        <input type="checkbox" name="marketingConsent" required={type === "visualiser"} />
+        <span>{c.ui.marketingConsent}</span>
+      </label>
+      </div>
       <button className="button" type="submit" disabled={busy}>
         {busy ? c.ui.sending : c.ui.submit}
         <span aria-hidden="true">↗</span>
