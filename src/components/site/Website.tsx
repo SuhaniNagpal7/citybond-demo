@@ -1666,7 +1666,7 @@ function SitemapPage({ page }: { page: ContentPage }) {
       : ["privacy", "terms"].includes(p.slug) ? "Legal"
       : ["products", "collections", "3mm-acp-sheet", "4mm-acp-sheet", "6mm-acp-sheet", "fire-retardent", "low-density-poly-ethylene"].includes(p.slug) ? "Products & collections"
       : ["exterior-facade", "interior-design", "brand-identity"].includes(p.slug) ? "Applications"
-      : ["visualiser", "product-finder", "samples", "become-a-dealer"].includes(p.slug) ? "Planning tools & partners"
+      : ["visualiser", "visualizer", "product-finder", "samples", "become-a-dealer"].includes(p.slug) ? "Planning tools & partners"
       : p.slug === "resources" ? "Resources" : p.slug === "projects" ? "Projects" : p.slug === "network" ? "Our network" : "Explore";
     register(p.slug, p.title, category);
   });
@@ -1858,6 +1858,7 @@ export function Website({
   else if (route === "network") body = <Network />;
   else if (route === "site-map") body = <SitemapPage page={p!} />;
   else if (route === "visualiser") body = <Visualiser />;
+  else if (route === "visualizer") body = <VisualizerPage page={p!} />;
   else if (route === "product-finder") body = <Quiz />;
   else if (["contact", "become-a-dealer", "samples", "careers"].includes(route))
     body = (
@@ -1897,6 +1898,15 @@ export function Website({
     </Context.Provider>
     </DraftPreviewContext.Provider>
     </JourneyRoleContext.Provider>
+  );
+}
+function VisualizerPage({ page }: { page: ContentPage }) {
+  const c = useContent();
+  return (
+    <div className="planning-page visualiser-page">
+      <Intro page={page} />
+      <WallVisualizer content={c} heading={false} />
+    </div>
   );
 }
 function Visualiser() {

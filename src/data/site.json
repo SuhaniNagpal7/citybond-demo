@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "routeRevision": 2,
-  "navRevision": 1,
+  "navRevision": 2,
   "originalPages": [
     {
       "route": "4mm-acp-sheet",
@@ -26425,6 +26425,10 @@
             "group": "Cities"
           }
         ]
+      },
+      {
+        "label": "Visualizer",
+        "href": "/visualizer"
       }
     ],
     "footerLinks": [
@@ -35574,6 +35578,22 @@
       "title": "Third Eye View",
       "accent": "",
       "description": "",
+      "image": "/citybond/projects/residential-greater-noida-raj-9407-hdr-1.webp",
+      "imageAlt": "Greater Noida villa with warm stone-look cladding, balconies and a landscaped entrance",
+      "body": [],
+      "blocks": [],
+      "cta": {
+        "label": "Start a conversation",
+        "href": "/contact"
+      },
+      "source": ""
+    },
+    {
+      "slug": "visualizer",
+      "eyebrow": "EXTERIOR VISUALIZER",
+      "title": "See CityBond on your building",
+      "accent": "",
+      "description": "Upload a photo of your building and preview CityBond finishes on its facade before you decide.",
       "image": "/citybond/projects/residential-greater-noida-raj-9407-hdr-1.webp",
       "imageAlt": "Greater Noida villa with warm stone-look cladding, balconies and a landscaped entrance",
       "body": [],

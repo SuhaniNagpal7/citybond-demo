@@ -27,7 +27,7 @@
   max-height: calc(100svh - 110px);
   overflow-y: auto;
 }
-.grouped-header .nav-item:nth-last-child(-n + 2) .grouped-dropdown { left: 4%; right: 4%; }
+.grouped-header .nav-item:nth-last-child(-n + 2 of .nav-item) .grouped-dropdown { left: 4%; right: 4%; }
 .nav-group { flex: 1; min-width: 0; }
 .nav-group + .nav-group { border-left: 1px solid #ecebf2; padding-left: 24px; }
 .grouped-header .nav-group h2 { font: 600 12px var(--font-sans), sans-serif; color: #656379; text-transform: uppercase; letter-spacing: .1em; margin: 0 0 15px; }
@@ -73,7 +73,7 @@
 .mobile-group-toggle { display: none; }
 @media (min-width: 1001px) {
   .grouped-header .grouped-dropdown,
-  .grouped-header .nav-item:nth-last-child(-n + 2) .grouped-dropdown {
+  .grouped-header .nav-item:nth-last-child(-n + 2 of .nav-item) .grouped-dropdown {
     left: 50%;
     right: auto;
     transform: translateX(-50%);
@@ -104,4 +104,9 @@
 @media (max-width: 600px) {
   .site-header.grouped-header .header-contact { display: none; }
   .grouped-header .menu-toggle { margin-left: auto; }
+}
+
+/* Top-level links without a dropdown (e.g. Visualizer) line up with the dropdown rows on mobile. */
+@media (max-width: 1000px) {
+  .site-header.grouped-header nav > a:not(.mobile-contact) { display: flex; align-items: center; min-height: 48px; padding: 18px 0; margin: 0; font-size: 19px; border-bottom: 1px solid #ecebf2; }
 }
