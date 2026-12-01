@@ -65,13 +65,25 @@ test('invalid roles, products, phone digits and malformed payloads do not create
     assert.equal((await submitCase(input)).status,400);
   assert.equal((await listObjects('enquiries/')).length,before);
 });
-test('Third Eye View requires a photo on the server and rejects disguised files',async()=>{
+test('Third Eye View and visualizer requests require a photo on the server and reject disguised files',async()=>{
   const before=(await listObjects('enquiries/')).length;
-  const response=await submitCase({...valid,type:'visualiser'});
-  assert.equal(response.status,400);assert.ok((await response.json()).fields.attachment);
-  const invalid=await submitCase({...valid,type:'visualiser'},new File(['not an image file'], 'building.jpg', {type:'image/jpeg'}));
-  assert.notEqual(invalid.status,200);
+  for (const input of [{...valid,type:'third-eye'},{...valid,type:'visualiser',marketingConsent:true}]) {
+    const response=await submitCase(input);
+    assert.equal(response.status,400);assert.ok((await response.json()).fields.attachment);
+    const invalid=await submitCase(input,new File(['not an image file'], 'building.jpg', {type:'image/jpeg'}));
+    assert.notEqual(invalid.status,200);
+  }
   assert.equal((await listObjects('enquiries/')).length,before);
+});
+test('visualizer leads need the marketing opt-in; other forms record it as optional',async()=>{
+  const before=(await listObjects('enquiries/')).length;
+  assert.equal((await submitCase({...valid,type:'visualiser'})).status,400);
+  assert.equal((await listObjects('enquiries/')).length,before);
+  for (const marketingConsent of [false,true]) {
+    const response=await submitCase({...valid,marketingConsent});assert.equal(response.status,200);
+    const result=await response.json();const key=(await listObjects('enquiries/')).find(item=>item.key.includes(result.reference))!.key;
+    assert.equal((await readObject<Record<string,unknown>>(key))!.data.marketingConsent,marketingConsent);
+  }
 });
 test('career applicants need no customer role; quiz context survives an independent message',async()=>{
   for(const input of [{...valid,type:'career',role:''},{...valid,type:'quiz',useCase:'Commercial / Signage / Metallic',message:'Please call tomorrow',source:'/product-finder'}]) {

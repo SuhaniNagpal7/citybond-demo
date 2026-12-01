@@ -24,6 +24,7 @@ import {
 } from "@/lib/cms/storage";
 import { uploadFile } from "@/lib/cms/uploads";
 import { importOriginalCopy } from "@/lib/cms/original-copy";
+import { enquiriesToCsv } from "@/lib/cms/enquiry-export";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const json = (data: unknown, status = 200) =>
@@ -56,6 +57,23 @@ export async function GET(
         items.map(async (item) => (await readObject(item.key))?.data),
       );
       return json({ enquiries: enquiries.filter(Boolean), page, total: all.length, totalPages: Math.max(1,Math.ceil(all.length/50)) });
+    }
+    if (action === "export") {
+      const query = new URL(request.url).searchParams;
+      const type = query.get("type") || "all";
+      const marketingOnly = query.get("marketing") === "1";
+      const all = await listObjects("enquiries/");
+      const stored = await Promise.all(all.map(async (item) => (await readObject<Record<string, unknown>>(item.key))?.data));
+      const { csv } = enquiriesToCsv(stored.filter((e): e is Record<string, unknown> => !!e), { type, marketingOnly });
+      const name = `citybond-${marketingOnly ? "marketing-opt-ins" : "enquiries"}${type !== "all" ? `-${type.replace(/[^a-z-]/g, "")}` : ""}-${new Date().toISOString().slice(0, 10)}.csv`;
+      return new Response(csv, {
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": `attachment; filename="${name}"`,
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
     }
     if (action === "attachment") {
       const key = new URL(request.url).searchParams.get("key") || "";

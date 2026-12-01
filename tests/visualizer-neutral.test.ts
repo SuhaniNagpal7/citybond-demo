@@ -50,11 +50,11 @@ test("recovery beyond wall instances rejects changed colourful surroundings",()=
  for(let y=15;y<45;y++)for(let x=15;x<45;x++){const p=(y*W+x)*4;base.data[p]=30;base.data[p+1]=140;base.data[p+2]=50;}
  const mask=refineNeutralMask(original,base,coarse,building);assert.equal(mask[30*W+30],0);assert.ok(mask[5*W+5]>240);
 });
-const lead={name:'Preview Test',email:'neutral@example.test',phone:'1234567890',city:'Test City',role:'Architect',type:'visualiser',product:'wooden-series',message:'Automated test',consent:true,website:''};
+const lead={name:'Preview Test',email:'neutral@example.test',phone:'1234567890',city:'Test City',role:'Architect',type:'visualiser',product:'wooden-series',message:'Automated test',consent:true,marketingConsent:true,website:''};
 async function photo(){return sharp({create:{width:220,height:220,channels:3,background:'white'}}).png().toBuffer();}
 test("preview is gated until a validated lead is saved; source photo and product reach portal storage",async()=>{
  const{id}=await createVisualizerSession(await photo());await assert.rejects(getVisualizerResult(id),/submit your details/);
- await assert.rejects(saveVisualizerLead(id,{...lead,consent:false}));assert.equal((await listObjects('enquiries/')).length,0);
+ await assert.rejects(saveVisualizerLead(id,{...lead,consent:false}));await assert.rejects(saveVisualizerLead(id,{...lead,marketingConsent:false}));assert.equal((await listObjects('enquiries/')).length,0);
  const saved=await saveVisualizerLead(id,lead);assert.ok(saved.reference);assert.deepEqual(await saveVisualizerLead(id,lead),saved);
  const entries=await listObjects('enquiries/');assert.equal(entries.length,1);const stored=(await readObject<Record<string,unknown>>(entries[0].key))!.data;
  assert.equal(stored.type,'visualiser');assert.equal(stored.product,lead.product);assert.equal(stored.attachment,`attachments/${id}.png`);assert.equal(stored.visualizerSession,id);

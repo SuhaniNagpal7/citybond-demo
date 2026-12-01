@@ -81,3 +81,38 @@
     margin-top: 40px;
   }
 }
+
+/* Images restored from the original website (originalPages[].media) */
+.original-media { margin: 24px 0 32px; }
+.original-media img { display: block; max-width: 100%; height: auto; border-radius: 14px; }
+.media-photo img { width: min(100%, 920px); max-height: 520px; object-fit: cover; }
+.company-timeline .media-photo img { width: min(100%, 520px); max-height: 380px; }
+.media-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.media-pair img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; }
+.media-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.media-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.media-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 28px 44px; padding: 20px 0; }
+.media-logos img { height: 92px; width: auto; border-radius: 0; mix-blend-mode: multiply; }
+.media-portrait img { width: min(360px, 100%); aspect-ratio: 369 / 240; object-fit: cover; }
+.media-avatar img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+/* A photo above its caption, e.g. awards and magazine covers. Captioned figures share one grid. */
+figure.media-captioned { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+figure.media-captioned img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #f3f2f8; }
+figure.media-captioned figcaption > * { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+:has(> figure.media-captioned) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; align-items: start; }
+:has(> figure.media-captioned) > :not(figure.media-captioned) { grid-column: 1 / -1; }
+/* A small icon beside its label, e.g. the state map next to each city. */
+figure.media-icon { margin: 0; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+figure.media-icon img { width: 44px; height: 44px; object-fit: contain; border-radius: 0; }
+figure.media-icon figcaption > * { margin: 0; font-size: 16px; color: var(--ink); }
+:has(> figure.media-icon) { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; align-items: stretch; }
+:has(> figure.media-icon) > :not(figure.media-icon) { grid-column: 1 / -1; }
+.third-eye-steps li > span img { width: 30px; height: 30px; object-fit: contain; filter: brightness(0) invert(1); }
+@media (max-width: 700px) {
+  .media-pair { grid-template-columns: 1fr; }
+  :has(> figure.media-captioned) { grid-template-columns: 1fr 1fr; gap: 20px 14px; }
+  .media-logos img { height: 64px; }
+}
+
+.resource-presence li, .contact-presence li { display: flex; align-items: center; gap: 10px; }
+.city-icon { width: 34px; height: 34px; object-fit: contain; flex: none; }

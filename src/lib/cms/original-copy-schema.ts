@@ -24,6 +24,16 @@ export const originalBlockSchema = z.object({
     )
     .default(""),
 });
+// Images restored from the original pages, placed before or after one of the page's text blocks.
+export const MEDIA_LAYOUTS = ["photo", "pair", "gallery", "logos", "captioned", "icon", "portrait", "avatar"] as const;
+// Same rule as other site images: site folders or uploads, spaces written as %20.
+const imagePath = z.string().max(2000).refine(v => /^\/(?:citybond|images|stock|assets|blog\/wp-content|soffit-panels\/assets|api\/media)\/[a-zA-Z0-9_./%-]+$/.test(v) || /^https:\/\/[^\s]+$/.test(v), "Use an uploaded image or an HTTPS image URL.");
+export const originalMediaSchema = z.object({
+  at: z.string().max(100),
+  place: z.enum(["before", "after"]).default("after"),
+  layout: z.enum(MEDIA_LAYOUTS).default("photo"),
+  images: z.array(z.object({ image: imagePath, imageAlt: z.string().max(300).default("") })).min(1).max(40),
+});
 export const originalPageSchema = z.object({
   route: z.string().max(220),
   title: z.string().max(1000),
@@ -33,6 +43,8 @@ export const originalPageSchema = z.object({
   sourceUrl: z.url(),
   importedAt: z.string(),
   blocks: z.array(originalBlockSchema).max(500),
+  media: z.array(originalMediaSchema).max(60).default([]),
 });
 export type OriginalPage = z.infer<typeof originalPageSchema>;
 export type OriginalBlock = z.infer<typeof originalBlockSchema>;
+export type OriginalMedia = z.infer<typeof originalMediaSchema>;

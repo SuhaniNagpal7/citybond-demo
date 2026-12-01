@@ -13,6 +13,7 @@ import {
 } from "react";
 import type { SiteContent, ContentPage, Product } from "@/lib/cms/schema";
 import { EnquiryForm } from "./forms";
+import type { OriginalPage } from "@/lib/cms/original-copy-schema";
 import { SurfaceWaves } from "./SurfaceWaves";
 import { Blog } from "./Blog";
 import { HomeContent } from "./HomeContent";
@@ -831,19 +832,32 @@ function Brands() {
     </section>
   ) : null;
 }
+function splitLead(quote: string) {
+  const match = quote.trim().match(/^([\s\S]+?[.!?])\s+([\s\S]+)$/);
+  return match ? [match[1], match[2]] : [quote.trim(), ""];
+}
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join("").toUpperCase();
+function TestimonialCard({ quote, name, detail, image, imageAlt }: { quote: string; name: string; detail?: string; image?: string; imageAlt?: string }) {
+  const [lead, rest] = splitLead(quote);
+  return <figure className="testimonial-card">
+    <svg className="testimonial-mark" viewBox="0 0 48 36" aria-hidden="true"><path d="M0 36V21.6C0 8.4 6.2 1.2 18.6 0l1.8 5.4C13.6 7 10.4 10.8 10.2 16.2H19.8V36H0Zm28.2 0V21.6C28.2 8.4 34.4 1.2 46.8 0l1.2 5.4c-6.8 1.6-10 5.4-10.2 10.8H48V36H28.2Z" /></svg>
+    <blockquote>
+      <p className="testimonial-lead">{lead}</p>
+      {rest && <p>{rest}</p>}
+    </blockquote>
+    <figcaption>
+      {image ? <Photo src={image} alt={imageAlt || name} /> : <span className="testimonial-initials" aria-hidden="true">{initials(name)}</span>}
+      <span><strong>{name}</strong>{detail && <span>{detail}</span>}</span>
+    </figcaption>
+  </figure>;
+}
 function Testimonials() {
   const c = useContent();
   return c.testimonials.length ? (
     <section className="wrap section testimonials">
       {c.testimonials.map((t, i) => (
-        <blockquote key={i}>
-          <p>“{t.quote}”</p>
-          <footer>
-            {t.image && <Photo src={t.image} alt={t.imageAlt} />}
-            <strong>{t.name}</strong>
-            <span>{t.company}</span>
-          </footer>
-        </blockquote>
+        <TestimonialCard key={i} quote={t.quote} name={t.name} image={t.image} imageAlt={t.imageAlt}
+          detail={t.company.startsWith(`${t.name}, `) ? t.company.slice(t.name.length + 2) : t.company === t.name ? undefined : t.company} />
       ))}
     </section>
   ) : null;
@@ -876,9 +890,9 @@ function AudienceCopy({ part }: { part: "intro" | "benefits" | "stories" | "call
           <span className="eyebrow">{items[0].text}</span>
           <OriginalBlocks blocks={items.slice(1)} title={original.title} />
         </article>)}</div>}
-        {stories && <div className="audience-stories">{blocks.slice(1).filter((_, i) => i % 2 === 0).map((block, i) => <blockquote key={block.id}>
-          <p>{block.text}</p><footer>{blocks[i * 2 + 2]?.text}</footer>
-        </blockquote>)}</div>}
+        {stories && <div className="audience-stories">{blocks.slice(1).filter((_, i) => i % 2 === 0).map((block, i) =>
+          <TestimonialCard key={block.id} quote={block.text} name={blocks[i * 2 + 2]?.text || ""} image={original.media.find(m => m.at === block.id && m.layout === "avatar")?.images[0]?.image} />
+        )}</div>}
         {callback && <Button href="/contact">{heading.text}</Button>}
       </section>;
     })}
@@ -931,7 +945,7 @@ function AudiencePage({ role }: { role: SiteContent["roles"][number] }) {
     projects: <ProjectSection linkBelow categories={role.projectCategories} />,
     products: <AudienceProducts />,
     about: <><AudienceCopy part="benefits" /><AboutSection /></>,
-    visualiser: <FeatureSection type="visualiser" />,
+    visualiser: <section className="journey-visualizer"><WallVisualizer content={c} /></section>,
     network: <Network embedded />,
     resources: <ResourcesSection linkBelow />,
     contact: <ContactSection />,
@@ -1303,6 +1317,7 @@ function Resources() {
             ))}
         </div>
       </section>
+      <VisualizerPromo eyebrow={c.ui.planningTools} />
     </div>
   );
 }
@@ -1335,7 +1350,7 @@ function ResourceDetail({ r }: { r: SiteContent["resources"][number] }) {
               const destination = c.site.nav.flatMap(item => item.children || []).find(item =>
                 item.label.toLowerCase() === city || item.href.replace(/^\/+|\/+$/g, "").toLowerCase() === city,
               );
-              return <li key={block.id}>{destination ? <Link href={destination.href}>{block.text}</Link> : block.text}</li>;
+              return <li key={block.id}><CityIcon page={original} blockId={block.id} />{destination ? <Link href={destination.href}>{block.text}</Link> : block.text}</li>;
             })}</ul>
           </section>
           {presenceEnd >= 0 && <OriginalBlocks blocks={original.blocks.slice(presenceEnd)} title={r.title} />}
@@ -1440,7 +1455,7 @@ function Network({ embedded = false }: { embedded?: boolean } = {}) {
       {original && supportingCopy.length > 0 && <div className="wrap original-copy network-story"><OriginalBlocks blocks={supportingCopy} title={original.title} /></div>}
       {original && presenceIndex >= 0 && <section className="wrap contact-presence">
         <h2>{original.blocks[presenceIndex].text}</h2>
-        <ul>{original.blocks.slice(presenceIndex + 1, supportIndex >= 0 ? supportIndex : undefined).map(block => <li key={block.id}>{cityHref(block.text) ? <Link href={cityHref(block.text)!}>{block.text}</Link> : block.text}</li>)}</ul>
+        <ul>{original.blocks.slice(presenceIndex + 1, supportIndex >= 0 ? supportIndex : undefined).map(block => <li key={block.id}><CityIcon page={original} blockId={block.id} />{cityHref(block.text) ? <Link href={cityHref(block.text)!}>{block.text}</Link> : block.text}</li>)}</ul>
       </section>}
       {original && supportIndex >= 0 && <div className="wrap original-copy network-support"><OriginalBlocks blocks={original.blocks.slice(supportIndex)} title={original.title} /></div>}
       {!embedded && <ContactSection />}
@@ -1494,9 +1509,14 @@ function MaterialInfoPage({ page }: { page: ContentPage }) {
 }
 function AwardsList() {
   const original = useOriginalPage();
+  if (!original) return null;
+  // Award photos sit above their captions (originalPages media); without photos the captions stay a list.
+  if (original.media.some(m => m.layout === "captioned")) return <div className="original-copy awards-gallery">
+    <OriginalBlocks blocks={original.blocks.filter(block => !(block.type === "link" && block.text === "Load More"))} title={original.title} />
+  </div>;
   return <div className="original-copy">
-    <ul>{original?.blocks.filter(block => block.type === "paragraph").map(block => <li key={block.id}>{block.text}</li>)}</ul>
-    <OriginalBlocks blocks={original?.blocks.filter(block => block.type !== "paragraph") || []} title={original?.title} />
+    <ul>{original.blocks.filter(block => block.type === "paragraph").map(block => <li key={block.id}>{block.text}</li>)}</ul>
+    <OriginalBlocks blocks={original.blocks.filter(block => block.type !== "paragraph")} title={original.title} />
   </div>;
 }
 function CompanyPage({ page }: { page: ContentPage }) {
@@ -1653,7 +1673,7 @@ function SitemapPage({ page }: { page: ContentPage }) {
       : ["privacy", "terms"].includes(p.slug) ? "Legal"
       : ["products", "collections", "3mm-acp-sheet", "4mm-acp-sheet", "6mm-acp-sheet", "fire-retardent", "low-density-poly-ethylene"].includes(p.slug) ? "Products & collections"
       : ["exterior-facade", "interior-design", "brand-identity"].includes(p.slug) ? "Applications"
-      : ["visualiser", "product-finder", "samples", "become-a-dealer"].includes(p.slug) ? "Planning tools & partners"
+      : ["visualiser", "visualizer", "product-finder", "samples", "become-a-dealer"].includes(p.slug) ? "Planning tools & partners"
       : p.slug === "resources" ? "Resources" : p.slug === "projects" ? "Projects" : p.slug === "network" ? "Our network" : "Explore";
     register(p.slug, p.title, category);
   });
@@ -1845,6 +1865,7 @@ export function Website({
   else if (route === "network") body = <Network />;
   else if (route === "site-map") body = <SitemapPage page={p!} />;
   else if (route === "visualiser") body = <Visualiser />;
+  else if (route === "visualizer") body = <VisualizerPage page={p!} />;
   else if (route === "product-finder") body = <Quiz />;
   else if (["contact", "become-a-dealer", "samples", "careers"].includes(route))
     body = (
@@ -1886,15 +1907,59 @@ export function Website({
     </JourneyRoleContext.Provider>
   );
 }
-function Visualiser() {
+function VisualizerPage({ page }: { page: ContentPage }) {
   const c = useContent();
-  const original = useOriginalPage();
   return (
     <div className="planning-page visualiser-page">
-      <Intro page={c.pages.find((p) => p.slug === "visualiser")!} />
-      {original && <div className="original-copy wrap planning-introduction"><OriginalBlocks blocks={original.blocks.slice(0, 2)} title={original.title} /></div>}
+      <Intro page={page} />
       <WallVisualizer content={c} heading={false} />
-      {original && <details className="wrap original-copy section"><summary>{c.ui.visualizerInstructions}</summary><OriginalBlocks blocks={original.blocks.slice(2)} title={original.title} /></details>}
+    </div>
+  );
+}
+/** The small state-map icon restored beside a city name in "Our Presence" lists. */
+function CityIcon({ page, blockId }: { page?: OriginalPage; blockId: string }) {
+  const icon = page?.media.find(m => m.at === blockId && m.layout === "icon")?.images[0];
+  return icon ? <img className="city-icon" src={icon.image} alt="" loading="lazy" /> : null;
+}
+function VisualizerPromo({ eyebrow }: { eyebrow: string }) {
+  const c = useContent();
+  return <aside className="wrap visualizer-promo">
+    <div>
+      <p className="eyebrow">{eyebrow}</p>
+      <h2>{c.ui.visualizerPromoTitle}</h2>
+      <p>{c.ui.visualizerPromoText}</p>
+    </div>
+    <Button href="/visualizer">{c.ui.visualizerPromoCta}</Button>
+  </aside>;
+}
+function Visualiser() {
+  // Third Eye View: CityBond's in-house drawing service, kept separate from the instant visualizer.
+  const c = useContent();
+  const original = useOriginalPage();
+  const blocks = original?.blocks || [];
+  const stepsAt = blocks.findIndex(block => block.type === "heading" && /use our service/i.test(block.text));
+  const uploadAt = blocks.findIndex(block => block.type === "heading" && /upload/i.test(block.text));
+  const intro = blocks.slice(0, stepsAt >= 0 ? stepsAt : 2);
+  const steps = stepsAt >= 0 ? blocks.slice(stepsAt + 1, uploadAt > stepsAt ? uploadAt : undefined).filter(block => block.type === "paragraph") : [];
+  return (
+    <div className="planning-page visualiser-page third-eye-page">
+      <Intro page={c.pages.find((p) => p.slug === "visualiser")!} />
+      {intro.length > 0 && <div className="original-copy wrap planning-introduction"><OriginalBlocks blocks={intro} title={original!.title} /></div>}
+      <section className="wrap third-eye-layout">
+        <div className="third-eye-process">
+          {stepsAt >= 0 && <h2>{blocks[stepsAt].text}</h2>}
+          {steps.length > 0 && <ol className="third-eye-steps">{steps.map((step, i) => {
+            const icon = original?.media.find(m => m.at === step.id && m.layout === "icon")?.images[0];
+            return <li key={step.id}><span aria-hidden="true">{icon ? <img src={icon.image} alt="" /> : String(i + 1).padStart(2, "0")}</span><p>{step.text}</p></li>;
+          })}</ol>}
+          <p className="third-eye-note">{c.ui.thirdEyeTurnaround}</p>
+        </div>
+        <div className="third-eye-form">
+          <h2>{uploadAt >= 0 ? blocks[uploadAt].text : c.ui.file}</h2>
+          <EnquiryForm c={c} type="third-eye" />
+        </div>
+      </section>
+      <VisualizerPromo eyebrow={c.ui.thirdEyeVisualizerEyebrow} />
     </div>
   );
 }

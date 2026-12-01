@@ -27,3 +27,5 @@
 
 .nv-controls:is([data-phase=waiting],[data-phase=result]) .nv-swatches{margin-bottom:8px}.nv-controls:is([data-phase=waiting],[data-phase=result]) .nv-swatches button{padding:3px}.nv-controls:is([data-phase=waiting],[data-phase=result]) .nv-swatches span{height:32px}.nv-controls:is([data-phase=waiting],[data-phase=result]) .nv-swatches small{font-size:10px;margin:4px 0 1px}
 .nv-catalogue-tools{display:flex;gap:8px;margin:0 0 10px;align-items:center}.nv-catalogue-tools select{flex:1;min-width:0;width:100%;border:1px solid #e1e0e8;border-radius:6px;padding:7px 24px 7px 9px;background:#fff;font:inherit;font-size:13px}.nv-catalogue-tools>div{display:flex;gap:6px;align-items:center;white-space:nowrap}.nv-catalogue-tools button{border:0;background:#f0eff5;width:24px;height:28px;border-radius:4px;font-size:18px}.nv-catalogue-tools button:disabled{opacity:.3}.nv-catalogue-tools small{font-size:11px}
+
+.nv-form .nv-consent-next{margin:0}

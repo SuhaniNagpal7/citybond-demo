@@ -15,7 +15,7 @@ export function EnquiryForm({
   context = {},
 }: {
   c: SiteContent;
-  type: "contact" | "sample" | "dealer" | "career" | "visualiser" | "quiz";
+  type: "contact" | "sample" | "dealer" | "career" | "visualiser" | "third-eye" | "quiz";
   product?: string;
   message?: string;
   useCase?: string;
@@ -67,6 +67,7 @@ export function EnquiryForm({
         useCase,
         source: window.location.pathname,
         consent: values.get("consent") === "on",
+        marketingConsent: values.get("marketingConsent") === "on",
         website: values.get("website") || "",
       };
       const body = new FormData();
@@ -162,7 +163,7 @@ export function EnquiryForm({
           defaultValue={message}
         />
       </label>
-      {["visualiser", "career"].includes(type) && (
+      {["visualiser", "third-eye", "career"].includes(type) && (
         <label className="file-field">
           {type === "career" ? c.ui.resume : c.ui.file}
           <input
@@ -173,7 +174,7 @@ export function EnquiryForm({
                 ? "application/pdf,image/jpeg,image/png,image/webp,image/avif"
                 : "image/jpeg,image/png,image/webp,image/avif"
             }
-            required={type === "visualiser"}
+            required={type === "visualiser" || type === "third-eye"}
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f && f.size > 3500000) {
@@ -197,6 +198,7 @@ export function EnquiryForm({
         <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
       <div className="enquiry-submit-row">
+      <div className="consent-group">
       <label className="consent">
         <input type="checkbox" name="consent" required />
         <span>
@@ -206,6 +208,11 @@ export function EnquiryForm({
           </Link>
         </span>
       </label>
+      <label className="consent">
+        <input type="checkbox" name="marketingConsent" required={type === "visualiser"} />
+        <span>{c.ui.marketingConsent}</span>
+      </label>
+      </div>
       <button className="button" type="submit" disabled={busy}>
         {busy ? c.ui.sending : c.ui.submit}
         <span aria-hidden="true">↗</span>
