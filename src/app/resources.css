@@ -99,3 +99,36 @@
 .catalogue-card .clamped-text { --clamp-fade: #f6f6f8; }
 .clamped-text::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3.4em; background: linear-gradient(color-mix(in srgb, var(--clamp-fade) 0%, transparent), var(--clamp-fade)); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
 .clamped-text.is-moving::after { opacity: 1; transition-duration: .12s; }
+
+/* Magazine page: issue covers on the left (they stay in view while reading), numbered points on the right */
+.magazine-body { padding-block: 0 24px; }
+.magazine-split { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 72px; align-items: start; padding-block: 48px 56px; border-top: 1px solid var(--line); }
+.magazine-issues { position: sticky; top: 110px; }
+.site-shell .magazine-body h2 { margin: 0 0 8px; font-family: var(--font-sans); font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+.site-shell .magazine-body .magazine-sub { margin: 0 0 24px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.magazine-covers { display: grid; gap: 22px; margin: 0; padding: 0; list-style: none; }
+.magazine-covers li { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: center; }
+.magazine-covers img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; box-shadow: 0 18px 32px -22px rgb(32 30 87 / .6); transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+.magazine-covers li:hover img { transform: translateY(-3px) rotate(-1deg); }
+.magazine-covers strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.magazine-covers a { display: inline-block; margin-top: 6px; font-size: 14px; font-weight: 500; color: var(--brand-navy); text-decoration: underline; text-underline-offset: 3px; }
+.magazine-covers a:hover { color: var(--brand-red); }
+.magazine-points ol { margin: 18px 0 0; padding: 0; list-style: none; }
+.magazine-points ol > li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding-block: 20px; border-top: 1px solid var(--line); }
+.magazine-points ol > li:first-child { border-top: 0; padding-top: 4px; }
+.magazine-number { padding-top: 2px; font-size: 15px; font-weight: 600; color: var(--brand-red); }
+.site-shell .magazine-points h3 { margin: 0 0 6px; font-family: var(--font-sans); font-size: 19px; font-weight: 600; line-height: 1.3; text-transform: none; color: var(--ink); }
+.site-shell .magazine-points p { margin: 0; font-size: 15px; line-height: 1.7; color: #3f3e50; }
+.magazine-extras { margin: 10px 0 0; padding-left: 18px; }
+.site-shell .magazine-extras li { margin-bottom: 4px; font-size: 15px; line-height: 1.6; color: #3f3e50; }
+.magazine-extras li::marker { color: #9a99ab; }
+.magazine-extras strong { font-weight: 600; color: var(--ink); }
+.resource-request { scroll-margin-top: 100px; }
+@media (max-width: 900px) {
+  .magazine-split { grid-template-columns: 1fr; gap: 36px; padding-block: 36px 40px; }
+  .magazine-issues { position: static; }
+  .magazine-covers { grid-template-columns: 1fr 1fr; }
+  .magazine-covers li { grid-template-columns: 1fr; gap: 10px; }
+  .magazine-covers img { max-width: 160px; }
+  .site-shell .magazine-body h2 { font-size: 23px; }
+}

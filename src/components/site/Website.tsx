@@ -1359,7 +1359,9 @@ function ResourceDetail({ r }: { r: SiteContent["resources"][number] }) {
         </div>
         <Photo src={r.image} alt={r.imageAlt} eager />
       </section>
-      {r.type === "catalogue" && original && presenceIndex >= 0 ? <div className="wrap resource-body catalogue-body">
+      {r.type === "magazine" && original && original.media.length > 0 ? <div className="wrap resource-body magazine-body">
+        <MagazineSections page={original} />
+      </div> : r.type === "catalogue" && original && presenceIndex >= 0 ? <div className="wrap resource-body catalogue-body">
         <CatalogueSections blocks={original.blocks.slice(0, presenceIndex)} />
         <CitiesWeServe title={original.blocks[presenceIndex].text} className="cities-inline" />
       </div> : <div className="wrap original-copy resource-body">
@@ -1369,7 +1371,7 @@ function ResourceDetail({ r }: { r: SiteContent["resources"][number] }) {
           {presenceEnd >= 0 && <OriginalBlocks blocks={original.blocks.slice(presenceEnd)} title={r.title} />}
         </> : <OriginalBlocks blocks={original.blocks} title={r.title} /> : r.body.map((text, i) => <p key={i}>{text}</p>)}
       </div>}
-      {isRequest && !isFile && <section className="wrap section resource-request"><div><p className="eyebrow">{r.type}</p><h2>Request your copy.</h2><p>Leave your details and the CityBond team will help you with {r.title}.</p></div><EnquiryForm c={c} type="contact" message={`Please send me ${r.title}.`} context={{resource:r.slug,request:r.type}} /></section>}
+      {isRequest && !isFile && <section className="wrap section resource-request" id="request"><div><p className="eyebrow">{r.type}</p><h2>Request your copy.</h2><p>Leave your details and the CityBond team will help you with {r.title}.</p></div><EnquiryForm c={c} type="contact" message={`Please send me ${r.title}.`} context={{resource:r.slug,request:r.type}} /></section>}
       {/* Other resources (not this one), as the same compact cards as the Resources page */}
       <section className="wrap resource-more">
         <div className="resource-more-head">
@@ -1466,6 +1468,69 @@ function CatalogueSections({ blocks }: { blocks: OriginalPage["blocks"] }) {
       <ClampedText paras={s.paras} limit={cardLimit} />
     </section>)}</div>}
   </>;
+}
+/** "Download Our Quarterly Magazines" → "Download our quarterly magazines" (acronyms like ACP stay). */
+const plainCase = (text: string) => text.replace(/:\s*$/, "").split(" ").map((word, i) => i === 0 || /^\(?[A-Z0-9]{2,}/.test(word) ? word : word.toLowerCase()).join(" ");
+/** Split "1. In-depth Exploration of ACP Learn everything…" into numbered points with a title and text.
+ *  The title is the Title Case run; the text starts at the first capitalised word followed by an ordinary lowercase word. */
+function numberedPoints(text: string) {
+  const small = /^(of|for|the|and|a|an|to|in|on|with|at|by|or)$/;
+  // Cut only at the next number in sequence, so "for 2024. Learn…" is not read as point 2024.
+  const parts: string[] = [];
+  let next = Number(text.match(/^(\d+)\./)?.[1] || 1), from = 0;
+  for (const m of text.matchAll(/(?:^|\s)(\d+)\.\s/g)) {
+    if (Number(m[1]) !== next) continue;
+    if (m.index! > from) parts.push(text.slice(from, m.index));
+    from = m.index!; next++;
+  }
+  parts.push(text.slice(from));
+  return parts.map(part => part.replace(/^\s*\d+\.\s*/, "").trim()).filter(Boolean).map(part => {
+    const words = part.split(" ");
+    let k = 1;
+    while (k < words.length - 1 && !(/^[A-Z]/.test(words[k]) && /^[a-z]/.test(words[k + 1]) && !small.test(words[k + 1]))) k++;
+    return { title: words.slice(0, k).join(" "), text: words.slice(k).join(" "), extras: [] as string[] };
+  });
+}
+/** Magazine page: the issue covers on the left (they stay in view), the numbered "What to expect" points on the right. */
+function MagazineSections({ page }: { page: OriginalPage }) {
+  const c = useContent();
+  const phone = useNarrow("(max-width: 700px)");
+  const covers: { title: string; image: string; alt: string }[] = [];
+  const points: ReturnType<typeof numberedPoints> = [];
+  let issuesTitle = "", issuesText = "", expectTitle = "";
+  for (const b of page.blocks) {
+    if (b.text === "Buying Options") break; // the old site's sidebar headings follow; the request form replaces them
+    const media = page.media.find(m => m.at === b.id)?.images[0];
+    if (b.type === "heading" && media) covers.push({ title: b.text, image: media.image, alt: media.imageAlt });
+    else if (b.type === "heading") { if (!issuesTitle) issuesTitle = b.text; else expectTitle = b.text; }
+    else if (/^\d+\.\s/.test(b.text)) points.push(...numberedPoints(b.text));
+    else if (points.length) points[points.length - 1].extras.push(b.text); // "Homes: …" lines under "Benefits of ACP…"
+    else if (!issuesText) issuesText = b.text;
+  }
+  return <section className="magazine-split">
+    <div className="magazine-issues">
+      {issuesTitle && <h2>{plainCase(issuesTitle)}</h2>}
+      {issuesText && <p className="magazine-sub">{issuesText}</p>}
+      <ul className="magazine-covers">{covers.map(cover => <li key={cover.image}>
+        <img src={cover.image} alt={cover.alt} loading="lazy" />
+        <div><strong>{cover.title}</strong><a href="#request">{c.ui.magazineRequestIssue}</a></div>
+      </li>)}</ul>
+    </div>
+    <div className="magazine-points">
+      {expectTitle && <h2>{plainCase(expectTitle)}</h2>}
+      <ol>{points.map((point, i) => <li key={point.title}>
+        <span className="magazine-number">{String(i + 1).padStart(2, "0")}</span>
+        <div>
+          <h3>{point.title}</h3>
+          <ClampedText paras={[point.text]} limit={phone ? 175 : 440} />
+          {point.extras.length > 0 && <ul className="magazine-extras">{point.extras.map(extra => {
+            const [label, ...rest] = extra.split(":");
+            return <li key={extra}>{rest.length ? <><strong>{label}:</strong>{rest.join(":")}</> : extra}</li>;
+          })}</ul>}
+        </div>
+      </li>)}</ol>
+    </div>
+  </section>;
 }
 /** "Cities we serve": every CityBond city with its state-map icon, linking to the city page. Used on the
  * Network, Contact and Catalogue pages. Icons come from the Network page's restored "Our Presence" list. */
