@@ -6,9 +6,11 @@ import {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -1350,25 +1352,120 @@ function ResourceDetail({ r }: { r: SiteContent["resources"][number] }) {
     <div className="resources-page resource-detail-page">
       <section className="wrap resource-hero">
         <div>
-          <Link className="breadcrumb" href="/resources">← {c.ui.resources}</Link>
-          <p className="eyebrow">{r.type}</p>
+          <nav className="breadcrumb" aria-label={c.ui.resourcesCrumb}><Link href="/resources">{c.ui.resourcesCrumb}</Link><span aria-hidden="true">/</span><span>{r.type}</span></nav>
           <h1>{original?.title || r.title}</h1>
           <p className="resource-description">{original ? original.description : r.description}</p>
           {r.href && (!isRequest || isFile) && <Button href={r.href}>{isFile ? "Download " + r.type : c.ui.source}</Button>}
         </div>
         <Photo src={r.image} alt={r.imageAlt} eager />
       </section>
-      <div className="wrap original-copy resource-body">
+      {r.type === "catalogue" && original && presenceIndex >= 0 ? <div className="wrap resource-body catalogue-body">
+        <CatalogueSections blocks={original.blocks.slice(0, presenceIndex)} />
+        <CitiesWeServe title={original.blocks[presenceIndex].text} className="cities-inline" />
+      </div> : <div className="wrap original-copy resource-body">
         {original ? presenceIndex >= 0 ? <>
           <OriginalBlocks blocks={original.blocks.slice(0, presenceIndex)} title={r.title} />
           <CitiesWeServe title={original.blocks[presenceIndex].text} className="cities-inline" />
           {presenceEnd >= 0 && <OriginalBlocks blocks={original.blocks.slice(presenceEnd)} title={r.title} />}
         </> : <OriginalBlocks blocks={original.blocks} title={r.title} /> : r.body.map((text, i) => <p key={i}>{text}</p>)}
-      </div>
+      </div>}
       {isRequest && !isFile && <section className="wrap section resource-request"><div><p className="eyebrow">{r.type}</p><h2>Request your copy.</h2><p>Leave your details and the CityBond team will help you with {r.title}.</p></div><EnquiryForm c={c} type="contact" message={`Please send me ${r.title}.`} context={{resource:r.slug,request:r.type}} /></section>}
-      <ResourcesSection />
+      {/* Other resources (not this one), as the same compact cards as the Resources page */}
+      <section className="wrap resource-more">
+        <div className="resource-more-head">
+          <h2>{c.ui.resourcesMore}</h2>
+          <Link className="resource-more-link" href="/resources">{c.ui.resourcesAll}<CardArrow /></Link>
+        </div>
+        <div className="resource-grid all-resources">
+          {c.resources.filter(item => item.slug !== r.slug).slice(0, 3).map(item => <ResourceCard key={item.slug} r={item} reveal={false} />)}
+        </div>
+      </section>
     </div>
   );
+}
+/** True on narrow screens; re-renders when the width crosses the breakpoint. */
+function useNarrow(query = "(max-width: 700px)") {
+  return useSyncExternalStore(
+    notify => { const list = matchMedia(query); list.addEventListener("change", notify); return () => list.removeEventListener("change", notify); },
+    () => matchMedia(query).matches,
+    () => false,
+  );
+}
+/** Text cut to about four lines, ending in an inline Read more; Show less sits at the end once open.
+ *  Opening: the full text appears and the box slides down to fit it, its bottom edge fading in.
+ *  Closing: the full text stays while the box slides up to the preview height under a soft fade,
+ *  then swaps to the preview (whose lines are the same), so nothing jumps. */
+function ClampedText({ paras, limit }: { paras: string[]; limit: number }) {
+  const c = useContent();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const previewHeight = useRef(0);
+  const opening = useRef(false);
+  const busy = useRef(false);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    if (open && opening.current) {
+      opening.current = false;
+      el.classList.add("is-moving");
+      const slide = el.animate([{ height: `${previewHeight.current}px` }, { height: `${el.offsetHeight}px` }], { duration: 620, easing: "cubic-bezier(.22, 1, .36, 1)" });
+      slide.onfinish = slide.oncancel = () => { el.classList.remove("is-moving"); busy.current = false; };
+    }
+    if (!open) {
+      // The preview is in place at the same height: drop the held animation, then fade the edge away.
+      el.getAnimations().forEach(a => a.cancel());
+      requestAnimationFrame(() => { el.classList.remove("is-moving"); busy.current = false; });
+    }
+  }, [open]);
+  const full = paras.join(" ");
+  if (full.length <= limit) return <>{paras.map((t, i) => <p key={i}>{t}</p>)}</>;
+  const flip = () => {
+    const el = box.current;
+    if (!el || busy.current) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setOpen(o => !o); return; }
+    busy.current = true;
+    if (!open) { previewHeight.current = el.offsetHeight; opening.current = true; setOpen(true); return; }
+    // Keep the card's top in view while it closes.
+    const top = el.getBoundingClientRect().top;
+    if (top < 100) window.scrollBy({ top: top - 140, behavior: "smooth" });
+    el.classList.add("is-moving");
+    const slide = el.animate([{ height: `${el.offsetHeight}px` }, { height: `${previewHeight.current}px` }], { duration: 520, easing: "cubic-bezier(.65, 0, .35, 1)", fill: "forwards" });
+    slide.onfinish = () => setOpen(false);
+  };
+  const toggle = (label: string) => <> <button type="button" className="text-toggle" aria-expanded={open} onClick={flip}>{label}</button></>;
+  return <div className="clamped-text" ref={box}>
+    {open ? paras.map((t, i) => <p key={i}>{t}{i === paras.length - 1 && toggle(c.ui.cityStoryLess)}</p>)
+      : <p>{full.slice(0, full.lastIndexOf(" ", limit)).replace(/[\s,;:.]+$/, "")}…{toggle(c.ui.cityStoryMore)}</p>}
+  </div>;
+}
+/** Catalogue page copy: the opening section beside its heading, a strip of facts, then each section as a
+ *  compact numbered card. Every section shows about four lines with Read more. */
+function CatalogueSections({ blocks }: { blocks: OriginalPage["blocks"] }) {
+  const c = useContent();
+  const u = c.ui;
+  // About four lines at each width: phones, tablets (cards full width), desktop (two cards per row).
+  const phone = useNarrow("(max-width: 700px)"), tablet = useNarrow("(max-width: 900px)");
+  const introLimit = phone ? 175 : 440, cardLimit = phone ? 175 : tablet ? 440 : 320;
+  const sections: { title: string; paras: string[] }[] = [];
+  for (const b of blocks) {
+    if (b.type === "heading") sections.push({ title: b.text, paras: [] });
+    else if (b.text.trim() && sections.length) sections[sections.length - 1].paras.push(b.text.trim());
+  }
+  const [intro, ...rest] = sections;
+  const stats = [
+    { value: u.catalogueStatTestsValue, label: u.catalogueStatTestsLabel },
+    { value: String(c.offices.length), label: u.catalogueStatCitiesLabel },
+    { value: u.catalogueStatLabValue, label: u.catalogueStatLabLabel },
+  ].filter(s => s.value && s.label && s.value !== "0");
+  return <>
+    {intro && <section className="catalogue-intro"><h2>{intro.title}</h2><div><ClampedText paras={intro.paras} limit={introLimit} /></div></section>}
+    {stats.length > 0 && <dl className="catalogue-stats">{stats.map(s => <div key={s.label}><dt>{s.value}</dt><dd>{s.label}</dd></div>)}</dl>}
+    {rest.length > 0 && <div className="catalogue-cards">{rest.map((s, i) => <section className="catalogue-card" key={s.title}>
+      <span className="catalogue-card-number">{String(i + 1).padStart(2, "0")}</span>
+      <h3>{s.title}</h3>
+      <ClampedText paras={s.paras} limit={cardLimit} />
+    </section>)}</div>}
+  </>;
 }
 /** "Cities we serve": every CityBond city with its state-map icon, linking to the city page. Used on the
  * Network, Contact and Catalogue pages. Icons come from the Network page's restored "Our Presence" list. */

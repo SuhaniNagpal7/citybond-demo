@@ -26,10 +26,15 @@
 .site-shell .resource-card:hover .card-arrow { background: var(--brand-navy); color: #fff; transform: none; }
 .resources-page :is(a, button):focus-visible { outline: 2px solid var(--brand-red); outline-offset: 4px; }
 .resource-hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 7%; padding-block: 44px 48px; }
-.resource-hero .breadcrumb { display: inline-block; font-size: 14px; margin-bottom: 28px; }
+/* "Resources / Catalogue" trail above the title */
+.resource-hero .breadcrumb { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 14px; color: #9a99ab; }
+.resource-hero .breadcrumb a { color: var(--muted); }
+.resource-hero .breadcrumb a:hover { color: var(--brand-red); }
+.resource-hero .breadcrumb span:last-child { color: var(--ink); text-transform: capitalize; }
 .resource-hero h1 { font-size: clamp(42px, 4.5vw, 64px); line-height: 1.1; margin-block: 18px 24px; }
 .resource-description { font-size: 17px; line-height: 1.7; margin-bottom: 24px; }
-.resource-hero > img { width: 100%; aspect-ratio: 6 / 5; object-fit: cover; border-radius: 4px; }
+/* Hero photo: rounded with a soft shadow, the same as the Our Network and Third Eye View heroes */
+.resource-hero > img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; box-shadow: 0 30px 60px -40px rgb(32 30 87 / .6); }
 .resource-detail-page .resource-body { max-width: none; padding-block: 0 24px; }
 .resource-body > h2, .resource-body > h3 { font-family: var(--font-sans); font-size: 26px; line-height: 1.3; margin-block: 32px 16px; }
 .resource-body p, .resource-body li { font-size: 17px; line-height: 1.8; }
@@ -37,10 +42,60 @@
 @media (max-width: 760px) {
   .site-shell .resources-page .intro { padding-block: 28px; }
   .resource-hero { grid-template-columns: 1fr; gap: 28px; padding-block: 28px 36px; }
-  .resource-hero > img { aspect-ratio: 3 / 2; max-height: 300px; }
+  .resource-hero > img { aspect-ratio: 16 / 10; max-height: none; border-radius: 16px; }
   .site-shell .resources-page .all-resources { grid-template-columns: 1fr; gap: 32px; }
   .site-shell .resources-page .resource-card h3 { font-size: 19px; }
   .resource-body p, .resource-body li { font-size: 16px; }
 }
 .resource-request{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}.resource-request h2{margin:12px 0}.resource-request p{max-width:400px}@media(max-width:720px){.resource-request{grid-template-columns:1fr;gap:24px}}
 .sitemap-original .original-copy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 30px;padding-bottom:32px}.sitemap-original .original-copy p{font-size:16px;margin:0}.sitemap-additional{padding-block:24px}.sitemap-additional>summary{font-size:20px;cursor:pointer}.sitemap-additional .sitemap-groups{margin-top:24px}.project-original-image{display:inline-block;font-size:14px;text-decoration:underline;text-underline-offset:3px;margin:10px 0 20px}@media(max-width:720px){.sitemap-original .original-copy{grid-template-columns:1fr 1fr;gap:12px}}
+
+/* Catalogue page copy: opening section beside its heading, a strip of facts, then compact numbered cards.
+   Each section shows about four lines and ends in an inline Read more. */
+.catalogue-body { padding-block: 8px 24px; }
+.catalogue-intro { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 64px; padding-block: 48px 40px; border-top: 1px solid var(--line); }
+.site-shell .catalogue-body h2, .site-shell .catalogue-body h3 { margin: 0 0 10px; font-family: var(--font-sans); font-weight: 600; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+.site-shell .catalogue-intro h2 { font-size: 30px; line-height: 1.15; }
+.site-shell .catalogue-body p { margin: 0 0 12px; font-size: 16px; line-height: 1.75; color: #3f3e50; }
+.site-shell .catalogue-body p:last-child { margin-bottom: 0; }
+.catalogue-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 32px; border-block: 1px solid var(--line); }
+.catalogue-stats > div { position: relative; padding: 24px 12px; text-align: center; }
+.catalogue-stats > div + div::before { content: ""; position: absolute; left: 0; top: 24%; bottom: 24%; width: 1px; background: var(--line); }
+.catalogue-stats dt { font-family: var(--font-heading); font-size: 42px; line-height: 1; color: var(--brand-navy); }
+.catalogue-stats dd { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+.catalogue-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.catalogue-card { padding: 24px 26px; border-radius: 16px; background: #f6f6f8; }
+.catalogue-card-number { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 14px; border-radius: 9px; background: #fff; color: var(--brand-red); font-size: 13px; font-weight: 600; }
+.site-shell .catalogue-card h3 { font-size: 20px; line-height: 1.3; }
+.site-shell .catalogue-card p { font-size: 15px; line-height: 1.7; }
+.site-shell .text-toggle { display: inline; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--brand-navy); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; }
+.site-shell .text-toggle:hover { color: var(--brand-red); }
+@media (max-width: 900px) {
+  .catalogue-intro { grid-template-columns: 1fr; gap: 12px; padding-block: 32px 28px; }
+  .site-shell .catalogue-intro h2 { font-size: 24px; }
+  .catalogue-cards { grid-template-columns: 1fr; gap: 14px; }
+}
+@media (max-width: 600px) {
+  .catalogue-stats dt { font-size: 30px; }
+  .catalogue-stats dd { font-size: 12px; }
+  .catalogue-card { padding: 20px; }
+}
+
+/* "More to explore" at the end of a resource: a plain heading, an All resources link, then three compact cards */
+.resource-more { padding-block: 56px 72px; border-top: 1px solid var(--line); }
+.resource-more-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+.site-shell .resource-more-head h2 { margin: 0; font-family: var(--font-sans); font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+.resource-more-link { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--brand-navy); }
+.resource-more-link svg { transition: transform .25s; }
+.resource-more-link:hover { color: var(--brand-red); }
+.resource-more-link:hover svg { transform: translate(2px, -2px); }
+.site-shell .resource-more .all-resources { margin-top: 0; }
+@media (max-width: 760px) { .resource-more { padding-block: 40px 48px; } .site-shell .resource-more-head h2 { font-size: 23px; } }
+/* Room around the cities list on the catalogue page: after the cards and before the request form */
+.site-shell .catalogue-body .nwe-cities.cities-inline { padding-block: 64px 56px; }
+@media (max-width: 760px) { .site-shell .catalogue-body .nwe-cities.cities-inline { padding-block: 44px 36px; } }
+/* Read more / Show less: the box slides between heights; while it moves, its bottom edge fades into the card */
+.clamped-text { position: relative; overflow: hidden; --clamp-fade: #fff; }
+.catalogue-card .clamped-text { --clamp-fade: #f6f6f8; }
+.clamped-text::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3.4em; background: linear-gradient(color-mix(in srgb, var(--clamp-fade) 0%, transparent), var(--clamp-fade)); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+.clamped-text.is-moving::after { opacity: 1; transition-duration: .12s; }
