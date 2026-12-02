@@ -2,10 +2,10 @@
 .site-shell .resources-page .intro h1 { font-size: clamp(40px, 4.4vw, 60px); }
 .site-shell .resources-page .intro-description { font-size: 17px; line-height: 1.7; }
 /* Filters as text tabs on a thin line (same as the Products page): the active one is bold with a red underline */
-.site-shell .resources-page .pills { display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
+.site-shell .resources-page .pills { position: relative; display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
 .site-shell .resources-page .pills button { min-height: 0; margin-bottom: -1px; padding: 0 0 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: 15px; cursor: pointer; transition: color .15s, border-color .15s; }
 .site-shell .resources-page .pills button:hover { background: none; color: var(--ink); }
-.site-shell .resources-page .pills button[aria-pressed="true"] { background: none; color: var(--ink); border-bottom-color: var(--brand-red); font-weight: 600; }
+.site-shell .resources-page .pills button[aria-pressed="true"] { background: none; color: var(--ink); font-weight: 600; }
 /* Three compact cards per row: short rounded photo, plain title, two-line description */
 .site-shell .resources-page .resource-grid { gap: 44px 28px; }
 .site-shell .resources-page .all-resources { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 32px; }

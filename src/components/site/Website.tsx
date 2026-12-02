@@ -16,6 +16,7 @@ import {
 } from "react";
 import type { SiteContent, ContentPage, Product } from "@/lib/cms/schema";
 import { EnquiryForm } from "./forms";
+import { TabIndicator, useSlideOnChange } from "./Slide";
 import type { OriginalPage } from "@/lib/cms/original-copy-schema";
 import { SurfaceWaves } from "./SurfaceWaves";
 import { Blog } from "./Blog";
@@ -1069,6 +1070,7 @@ function Products({ collections = false, thicknessByProduct = {} }: { collection
                 {c.ui[s]}
               </button>
             ))}
+            <TabIndicator watch={segment} />
           </div>
           <input
             aria-label={c.ui.search}
@@ -1328,6 +1330,7 @@ function Resources() {
               {s === "all" ? c.ui.all : s}
             </button>
           ))}
+          <TabIndicator watch={filter} />
         </div>
         <div className="resource-grid all-resources">
           {c.resources
@@ -1580,6 +1583,20 @@ function NetworkEditorial() {
   const cityHref = (city: string) => cityLinks.find(item => item.label.toLowerCase() === city.toLowerCase() || item.href.replace(/^\/+|\/+$/g, "").toLowerCase() === city.toLowerCase())?.href;
   const [selected, setSelected] = useState(c.offices[0]?.city || "");
   const current = c.offices.find((o) => o.city === selected);
+  // City card: Previous / Next step through the cities (wrapping round) and the card slides with the direction.
+  const index = Math.max(0, c.offices.findIndex((o) => o.city === selected));
+  const [slideDir, setSlideDir] = useState(1);
+  const cardBody = useRef<HTMLDivElement>(null);
+  useSlideOnChange(cardBody, index, slideDir);
+  const choose = (city: string) => {
+    const to = c.offices.findIndex((o) => o.city === city);
+    setSlideDir(to >= index ? 1 : -1);
+    setSelected(city);
+  };
+  const step = (by: number) => {
+    setSlideDir(by);
+    setSelected(c.offices[(index + by + c.offices.length) % c.offices.length].city);
+  };
   // Start the map animation (outline draws in, cities pop in) the first time it scrolls into view.
   const mapRef = useRef<HTMLDivElement>(null);
   const [mapLive, setMapLive] = useState(false);
@@ -1613,7 +1630,7 @@ function NetworkEditorial() {
           <div ref={mapRef} className={`network-map nwe-map${mapLive ? " is-live" : ""}`}>
             <svg viewBox="0 0 100 100" aria-hidden="true"><path d={networkBoundary.path} pathLength={1} /></svg>
             {c.offices.map((o, i) => (
-              <button style={{ left: `${o.x}%`, top: `${o.y}%`, "--i": i } as CSSProperties} key={o.city} aria-label={o.city} aria-pressed={selected === o.city} className={selected === o.city ? "active" : ""} onClick={() => setSelected(o.city)}>
+              <button style={{ left: `${o.x}%`, top: `${o.y}%`, "--i": i } as CSSProperties} key={o.city} aria-label={o.city} aria-pressed={selected === o.city} className={selected === o.city ? "active" : ""} onClick={() => choose(o.city)}>
                 <span>{o.city}</span>
               </button>
             ))}
@@ -1621,6 +1638,12 @@ function NetworkEditorial() {
           <div className="nwe-side">
             {copy[1] && <p className="nwe-story">{copy[1]}</p>}
             {current && <div className="nwe-card" aria-live="polite">
+              <div className="nwe-card-nav">
+                <button type="button" aria-label={u.networkPrevCity} onClick={() => step(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg></button>
+                <span>{index + 1} / {c.offices.length}</span>
+                <button type="button" aria-label={u.networkNextCity} onClick={() => step(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button>
+              </div>
+              <div className="nwe-card-body" ref={cardBody}>
               <p className="eyebrow">{u.coverage} · {current.state}</p>
               <h2>{current.city}</h2>
               <p>{current.address}</p>
@@ -1629,11 +1652,12 @@ function NetworkEditorial() {
                 <a href={`mailto:${current.email}`}><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg></span>{current.email}</a>
               </div>
               {cityHref(current.city) && <Link className="nwe-card-button" href={cityHref(current.city)!}>{(u.networkCityPage || "{city}").replace("{city}", current.city)}<Arrow /></Link>}
+              </div>
             </div>}
           </div>
         </div>
       </section>
-      <CitiesWeServe onSelect={setSelected} />
+      <CitiesWeServe onSelect={choose} />
       <ContactSection />
     </div>
   );

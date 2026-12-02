@@ -248,3 +248,8 @@
     gap: 12px;
   }
 }
+
+/* Sliding underline for text tabs (Blog, Resources and Products filters): moves to the active tab */
+.tab-indicator { position: absolute; top: 0; left: 0; height: 2px; border-radius: 2px; background: var(--brand-red); pointer-events: none; opacity: 0; }
+.tab-indicator.is-ready { transition: transform .42s cubic-bezier(.22, 1, .36, 1), width .42s cubic-bezier(.22, 1, .36, 1), opacity .2s; }
+@media (prefers-reduced-motion: reduce) { .tab-indicator.is-ready { transition: none; } }

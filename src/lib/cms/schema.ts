@@ -287,10 +287,17 @@ export function validateContent(input: unknown) {
     raw = {...raw, sourceRevision:1, originalPages:seed.originalPages, seoPages:seed.seoPages,
       products:merge("products"), pages:merge("pages"), resources:merge("resources"),projects:merge("projects"),
       blogs:[...seed.blogs,...previousPosts.filter(p => !p.example && !seed.blogs.some(s => s.slug===p.slug && s.kind===(p.kind || "article")))],
-      blog:{...(raw.blog && typeof raw.blog === "object" ? raw.blog : seed.blog),postsPerPage:8},
+      blog:{...(raw.blog && typeof raw.blog === "object" ? raw.blog : seed.blog),postsPerPage:9},
       brands:seed.brands,testimonials:seed.testimonials,
     };
   }
+  // The petrol-pump web story's "Learn more" pointed back at the story itself; send it to the matching article.
+  if (Array.isArray(raw.blogs)) raw = { ...raw, blogs: (raw.blogs as { kind?: string; storyPages?: { href?: string }[] }[]).map(post =>
+    post.kind === "story" && post.storyPages?.some(page => page.href === "/blog/best-acp-sheets-for-petrol-pump-canopies/")
+      ? { ...post, storyPages: post.storyPages.map(page => page.href === "/blog/best-acp-sheets-for-petrol-pump-canopies/" ? { ...page, href: "/blog/top-acp-sheets-for-petrol-pump-canopies/" } : page) }
+      : post) };
+  // The blog list moved to three columns: nine posts a page instead of the earlier eight.
+  if (raw.blog && typeof raw.blog === "object" && (raw.blog as { postsPerPage?: number }).postsPerPage === 8) raw = { ...raw, blog: { ...raw.blog, postsPerPage: 9 } };
   // One-time menu and layout updates for stored content (each step is safe to repeat):
   // 1. the sitemap moves from the Resources menu to a footer link;
   // 2. a top-level Visualizer link and its page are added after Our network;

@@ -19,8 +19,9 @@ test('public links preserve legacy spellings, suffixes, queries and fragments', 
 test('imported blog pagination and historical archives use one template', () => {
   const first=resolveBlog('blog',c), second=resolveBlog('blog/page/2',c);
   assert.ok(first?.kind==='index' && second?.kind==='index');
-  assert.equal(first.total,73); assert.equal(first.posts.length,8);assert.equal(first.totalPages,10);
-  assert.equal(second.posts.length,8);
+  // Nine a page (three rows of three); old page links past the end still resolve.
+  assert.equal(first.total,73); assert.equal(first.posts.length,9);assert.equal(first.totalPages,9);
+  assert.equal(second.posts.length,9);
   assert.ok(!first.posts.some(a=>second.posts.some(b=>a.slug===b.slug)));
   for(const path of ['blog/page/7','blog/page/9','blog/page/10','blog/author/b-k-narayanan/page/7','blog/2023/05','blog/web-stories/page/3']) assert.equal(resolveBlog(path,c)?.kind,'index',path);
   const author=resolveBlog('blog/author/b-k-narayanan',c);assert.ok(author?.kind==='index');assert.equal(author.total,65);

@@ -63,11 +63,19 @@
 .network-page .nwe-map { width: 100%; max-width: 640px; margin: 0 0 -56px; padding: 0; background: none; }
 .network-page .nwe-map > button { width: 12px; height: 12px; }
 .site-shell .nwe-story { margin: 0 0 22px; font-size: 15px; line-height: 1.7; color: var(--muted); }
-.nwe-card { padding: 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 16px 32px -28px rgb(32 30 87 / .45); }
+.nwe-card { position: relative; overflow: hidden; padding: 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 16px 32px -28px rgb(32 30 87 / .45); }
+/* Previous / Next through the cities, top right of the card; the card body slides with the direction */
+.nwe-card-nav { position: absolute; top: 16px; right: 16px; z-index: 1; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.nwe-card-nav span { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; }
+.nwe-card-nav button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--brand-navy); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.nwe-card-nav button:hover { border-color: var(--brand-navy); background: var(--brand-navy); color: #fff; }
+.nwe-card-nav button:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+.nwe-card-nav svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nwe-card-body > .eyebrow { padding-right: 130px; }
 .nwe-card .eyebrow { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--brand-muted); }
 .nwe-card .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-red); }
 .nwe-card h2 { margin: 8px 0 6px; font-size: 30px; line-height: 1; color: var(--ink); }
-.site-shell .nwe-card > p:not(.eyebrow) { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.site-shell .nwe-card-body > p:not(.eyebrow) { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .nwe-card-contacts { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-bottom: 18px; }
 .nwe-card-contacts a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; }
 .nwe-card-contacts a:hover { color: var(--brand-red); }

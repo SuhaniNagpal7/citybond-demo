@@ -49,7 +49,14 @@ export function resolveBlog(route: string, c: SiteContent, q: Record<string, str
   // Keep known historical archives available, but don't invent infinite empty pages.
   const historicalMax = base.includes("web-stories") || filter === "web-story" ? 3 : base.includes("author/") ? 7 : base === "/blog/" ? 10 : 1;
   if (page > Math.max(totalPages,historicalMax)) return null;
-  return {kind: "index", page, base, query, title, posts: posts.slice((page-1)*c.blog.postsPerPage,page*c.blog.postsPerPage), total,totalPages};
+  // Old page links past the end (the earlier eight-a-page list had more pages) show the last page.
+  const shown = Math.min(page, totalPages), per = c.blog.postsPerPage;
+  let start = (shown - 1) * per;
+  const end = Math.min(shown * per, total);
+  // The list shows three a row: a last page that would end on a part row borrows the posts just before it.
+  const partRow = (end - start) % 3;
+  if (shown === totalPages && totalPages > 1 && partRow) start = Math.max(0, start - (3 - partRow));
+  return {kind: "index", page: shown, base, query, title, posts: posts.slice(start, end), total,totalPages};
 }
 export function blogRoutes(c: SiteContent) {
   const posts = publicBlogs(c);
