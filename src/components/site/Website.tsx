@@ -1361,6 +1361,85 @@ function ResourceDetail({ r }: { r: SiteContent["resources"][number] }) {
     </div>
   );
 }
+/** The Our Network page: stats first, then the map with a city card, then every city in one grid. */
+function NetworkEditorial() {
+  const c = useContent();
+  const u = c.ui;
+  const original = useOriginalPage();
+  const page = c.pages.find((p) => p.slug === "network")!;
+  const blocks = original?.blocks || [];
+  const presenceIndex = blocks.findIndex(block => block.text === "Our Presence");
+  const introduction = blocks.slice(0, presenceIndex >= 0 ? presenceIndex : undefined);
+  const opening = introduction.find(block => block.type === "heading");
+  const statistics = introduction.flatMap(block => {
+    const match = block.type === "paragraph" && block.text.trim().match(/^(\d[\d,.]*)\s*(\+?)\s+(.+)$/);
+    return match ? [{ id: block.id, value: match[1], plus: match[2], label: match[3] }] : [];
+  });
+  const copy = introduction.filter(block => block.type === "paragraph" && !statistics.some(stat => stat.id === block.id)).map(block => block.text);
+  // "Putting our name on the map. One panel at a time." → second sentence in red; first sentence of the intro as the lead.
+  const headline = (opening?.text || page.title).match(/^(.+?[.!?])\s+(.+)$/)?.slice(1) || [opening?.text || page.title];
+  const summary = copy[0]?.match(/^.+?[.!?](?=\s|$)/)?.[0] || copy[0];
+  const cityLinks = c.site.nav.flatMap(item => item.children || []);
+  const cityHref = (city: string) => cityLinks.find(item => item.label.toLowerCase() === city.toLowerCase() || item.href.replace(/^\/+|\/+$/g, "").toLowerCase() === city.toLowerCase())?.href;
+  // State-map icons restored from the original "Our Presence" list, matched by the first letters of the
+  // city name (the original spells some cities differently, e.g. "Vijyawada").
+  const presence = presenceIndex >= 0 ? blocks.slice(presenceIndex + 1).filter(block => block.type === "paragraph") : [];
+  const iconFor = (city: string) => {
+    const block = presence.find(item => item.text.toLowerCase().slice(0, 3) === city.toLowerCase().slice(0, 3));
+    return block ? original?.media.find(m => m.at === block.id && m.layout === "icon")?.images[0] : undefined;
+  };
+  const [selected, setSelected] = useState(c.offices[0]?.city || "");
+  const current = c.offices.find((o) => o.city === selected);
+  return (
+    <div className="network-page network-editorial">
+      <section className="wrap nwe-hero">
+        <div className="nwe-hero-copy">
+          <p className="eyebrow">{page.title}</p>
+          <h1>{headline[0]}{headline[1] && <> <span>{headline[1]}</span></>}</h1>
+          {summary && <p className="nwe-lead">{summary}</p>}
+          <a className="nwe-hero-button" href="#network-map">{u.networkFindDealer}<Arrow /></a>
+        </div>
+        {statistics.length > 0 && <dl className="nwe-stats">{statistics.map(stat => <div key={stat.id}>
+          <dd>{stat.value}{stat.plus && <span>+</span>}</dd><dt>{stat.label}</dt>
+        </div>)}</dl>}
+      </section>
+      <section className="nwe-map-band" id="network-map">
+        <div className="wrap nwe-map-layout">
+          <div className="network-map nwe-map">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><path d={networkBoundary.path} /></svg>
+            {c.offices.map((o) => (
+              <button style={{ left: `${o.x}%`, top: `${o.y}%` }} key={o.city} aria-label={o.city} aria-pressed={selected === o.city} className={selected === o.city ? "active" : ""} onClick={() => setSelected(o.city)}>
+                <span>{o.city}</span>
+              </button>
+            ))}
+          </div>
+          <div className="nwe-side">
+            {copy[1] && <p className="nwe-story">{copy[1]}</p>}
+            {current && <div className="nwe-card" aria-live="polite">
+              <p className="eyebrow">{u.coverage} · {current.state}</p>
+              <h2>{current.city}</h2>
+              <p>{current.address}</p>
+              <div className="nwe-card-contacts">
+                <a href={`tel:${current.phone.replaceAll(" ", "")}`}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg></span>{current.phone}</a>
+                <a href={`mailto:${current.email}`}><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg></span>{current.email}</a>
+              </div>
+              {cityHref(current.city) && <Link className="nwe-card-button" href={cityHref(current.city)!}>{(u.networkCityPage || "{city}").replace("{city}", current.city)}<Arrow /></Link>}
+            </div>}
+          </div>
+        </div>
+      </section>
+      <section className="wrap nwe-cities">
+        <h2>{u.networkCitiesLabel}</h2>
+        <ul>{c.offices.map(o => {
+          const icon = iconFor(o.city), href = cityHref(o.city);
+          const inner = <>{icon ? <img src={icon.image} alt="" loading="lazy" /> : <i aria-hidden="true" />}<span>{o.city}</span></>;
+          return <li key={o.city}>{href ? <Link href={href}>{inner}</Link> : <button type="button" onClick={() => setSelected(o.city)}>{inner}</button>}</li>;
+        })}</ul>
+      </section>
+      <ContactSection />
+    </div>
+  );
+}
 function Network({ embedded = false }: { embedded?: boolean } = {}) {
   const c = useContent();
   const currentOriginal = useOriginalPage();
@@ -1862,7 +1941,7 @@ export function Website({
         r={c.resources.find((r) => r.slug === route.split("/")[1])!}
       />
     );
-  else if (route === "network") body = <Network />;
+  else if (route === "network") body = <NetworkEditorial />;
   else if (route === "site-map") body = <SitemapPage page={p!} />;
   else if (route === "visualiser") body = <Visualiser />;
   else if (route === "visualizer") body = <VisualizerPage page={p!} />;
