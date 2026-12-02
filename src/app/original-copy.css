@@ -107,7 +107,6 @@ figure.media-icon img { width: 44px; height: 44px; object-fit: contain; border-r
 figure.media-icon figcaption > * { margin: 0; font-size: 16px; color: var(--ink); }
 :has(> figure.media-icon) { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; align-items: stretch; }
 :has(> figure.media-icon) > :not(figure.media-icon) { grid-column: 1 / -1; }
-.third-eye-steps li > span img { width: 30px; height: 30px; object-fit: contain; filter: brightness(0) invert(1); }
 @media (max-width: 700px) {
   .media-pair { grid-template-columns: 1fr; }
   :has(> figure.media-captioned) { grid-template-columns: 1fr 1fr; gap: 20px 14px; }

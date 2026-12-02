@@ -1961,34 +1961,79 @@ function VisualizerPromo({ eyebrow }: { eyebrow: string }) {
     <Button href="/visualizer">{c.ui.visualizerPromoCta}</Button>
   </aside>;
 }
+/** Drag (or use arrow keys) to compare the Third Eye View 3D drawing with the finished project. */
+function CompareSlider({ before, after, beforeLabel, afterLabel, label }: { before: { image: string; imageAlt: string }; after: { image: string; imageAlt: string }; beforeLabel: string; afterLabel: string; label: string }) {
+  const [split, setSplit] = useState(50);
+  return <div className="te-compare" style={{ "--split": `${split}%` } as React.CSSProperties}>
+    <img src={after.image} alt={after.imageAlt} />
+    <img className="te-compare-before" src={before.image} alt={before.imageAlt} />
+    <span className="te-compare-tag te-compare-tag-before">{beforeLabel}</span>
+    <span className="te-compare-tag te-compare-tag-after">{afterLabel}</span>
+    <span className="te-compare-handle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6" /></svg></span>
+    <input type="range" min={0} max={100} value={split} aria-label={label} onChange={e => setSplit(Number(e.target.value))} />
+  </div>;
+}
 function Visualiser() {
   // Third Eye View: CityBond's in-house drawing service, kept separate from the instant visualizer.
   const c = useContent();
+  const u = c.ui;
   const original = useOriginalPage();
+  const page = c.pages.find((p) => p.slug === "visualiser")!;
   const blocks = original?.blocks || [];
   const stepsAt = blocks.findIndex(block => block.type === "heading" && /use our service/i.test(block.text));
   const uploadAt = blocks.findIndex(block => block.type === "heading" && /upload/i.test(block.text));
   const intro = blocks.slice(0, stepsAt >= 0 ? stepsAt : 2);
+  const tagline = intro.find(block => block.type === "heading")?.text;
+  const lead = intro.filter(block => block.type === "paragraph").map(block => block.text);
   const steps = stepsAt >= 0 ? blocks.slice(stepsAt + 1, uploadAt > stepsAt ? uploadAt : undefined).filter(block => block.type === "paragraph") : [];
+  const comparison = original?.media.find(m => m.layout === "pair")?.images || [];
+  const uploadTitle = uploadAt >= 0 ? blocks[uploadAt].text : u.file;
+  // One finish from each of six collections, for the "CityBond finishes" tile.
+  const finishSamples = c.products.flatMap(p => p.finishes.slice(0, 1).filter(f => f.image)).slice(0, 6);
   return (
-    <div className="planning-page visualiser-page third-eye-page">
-      <Intro page={c.pages.find((p) => p.slug === "visualiser")!} />
-      {intro.length > 0 && <div className="original-copy wrap planning-introduction"><OriginalBlocks blocks={intro} title={original!.title} /></div>}
-      <section className="wrap third-eye-layout">
-        <div className="third-eye-process">
-          {stepsAt >= 0 && <h2>{blocks[stepsAt].text}</h2>}
-          {steps.length > 0 && <ol className="third-eye-steps">{steps.map((step, i) => {
-            const icon = original?.media.find(m => m.at === step.id && m.layout === "icon")?.images[0];
-            return <li key={step.id}><span aria-hidden="true">{icon ? <img src={icon.image} alt="" /> : String(i + 1).padStart(2, "0")}</span><p>{step.text}</p></li>;
-          })}</ol>}
-          <p className="third-eye-note">{c.ui.thirdEyeTurnaround}</p>
+    <div className="third-eye-page">
+      <section className="wrap te-hero">
+        <div className="te-hero-copy">
+          <h1>{page.title}</h1>
+          {tagline && <p className="te-tagline">{tagline}</p>}
+          {lead.map((text, i) => <p className="te-lead" key={i}>{text}</p>)}
+          <Button href="#third-eye-request">{uploadTitle}</Button>
         </div>
-        <div className="third-eye-form">
-          <h2>{uploadAt >= 0 ? blocks[uploadAt].text : c.ui.file}</h2>
-          <EnquiryForm c={c} type="third-eye" />
+        {comparison.length > 1 && <CompareSlider before={comparison[0]} after={comparison[1]} beforeLabel={u.thirdEyeCompareBefore} afterLabel={u.thirdEyeCompareAfter} label={u.thirdEyeCompareLabel} />}
+      </section>
+      <section className="te-request-band" id="third-eye-request">
+        <div className="wrap te-request">
+          <div className="te-request-copy">
+            {steps.length > 0 && <>
+              <h2>{blocks[stepsAt].text.replace(/:\s*$/, "")}</h2>
+              <ol className="te-steps">{steps.map((step, i) => <li key={step.id}><span>{String(i + 1).padStart(2, "0")}</span><p>{step.text}</p></li>)}</ol>
+            </>}
+            <p className="third-eye-note">{u.thirdEyeTurnaround}</p>
+          </div>
+          <div className="te-request-form">
+            <h2>{uploadTitle}</h2>
+            <EnquiryForm c={c} type="third-eye" />
+          </div>
         </div>
       </section>
-      <VisualizerPromo eyebrow={c.ui.thirdEyeVisualizerEyebrow} />
+      <section className="wrap viz-third-eye te-visualizer-card">
+        <div className="viz-third-eye-copy">
+          <p className="eyebrow">{u.thirdEyeVisualizerEyebrow}</p>
+          <h2>{u.visualizerPromoTitle}</h2>
+          <p>{u.visualizerPromoText}</p>
+          <Button href="/visualizer">{u.visualizerPromoCta}</Button>
+        </div>
+        <div className="viz-third-eye-media te-visualizer-media">
+          <figure>
+            <Photo src={u.visualizerSampleImage || "/stock/modern-residence.webp"} alt={u.thirdEyeVisualizerImageAlt} />
+            <figcaption>{u.thirdEyeVisualizerPhotoLabel}</figcaption>
+          </figure>
+          <figure className="te-finish-grid">
+            <div>{finishSamples.map(finish => <Photo key={finish.image} src={finish.image} alt={finish.name} />)}</div>
+            <figcaption>{u.thirdEyeVisualizerFinishLabel}</figcaption>
+          </figure>
+        </div>
+      </section>
     </div>
   );
 }
