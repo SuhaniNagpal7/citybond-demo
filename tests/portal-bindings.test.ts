@@ -28,7 +28,7 @@ test("contact heading edits and inserted copy retain the form and presence layou
   const html = render(content, "contact");
   assert.ok(html.includes('class="wrap contact-main"'));
   assert.ok(html.includes('class="contact-form-area"'));
-  assert.ok(html.includes('class="wrap contact-presence"'));
+  assert.ok(html.includes('class="wrap nwe-cities"'), "Presence uses the shared cities list");
   for (const text of ["Speak with our team", "Find CityBond nearby", "Owner-added office note"])
     assert.ok(html.includes(text), text);
   assert.ok(html.includes('name="email"'));

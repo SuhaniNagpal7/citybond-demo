@@ -113,5 +113,3 @@ figure.media-icon figcaption > * { margin: 0; font-size: 16px; color: var(--ink)
   .media-logos img { height: 64px; }
 }
 
-.resource-presence li, .contact-presence li { display: flex; align-items: center; gap: 10px; }
-.city-icon { width: 34px; height: 34px; object-fit: contain; flex: none; }

@@ -41,9 +41,10 @@ async function pageData({ params, searchParams }: Props) {
       ...c,
       // Only the current article body is needed by the public renderer.
       blogs: c.blogs.map(post => ({...post, contentHtml: "", body: [], storyPages: []})),
-      // City pages also need the Network page's city map icons (media only, no wording).
+      // City pages and the shared "Cities we serve" list also need the Network page's city map icons
+      // (media blocks only, no wording).
       originalPages: c.originalPages.filter((p) => p.route === route).concat(
-        c.offices.some(o => o.city.toLowerCase().slice(0, 3) === (route || "").slice(0, 3)) && route !== "network"
+        route !== "network"
           ? c.originalPages.filter((p) => p.route === "network").map(p => ({ ...p, blocks: p.blocks.filter(b => p.media.some(m => m.at === b.id)), description: "" }))
           : [],
       ),

@@ -170,7 +170,7 @@
 .site-shell .contact-band .button:hover > span { transform: translate(2px, -2px); }
 .contact-card-call { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 12px 20px; border: 1.5px solid var(--brand-navy); border-radius: 10px; color: var(--brand-navy); font-size: 15px; line-height: 1; transition: background .25s, color .25s; }
 .contact-card-call strong { font-weight: 500; }
-.contact-card-call:hover { background: var(--brand-navy); color: #fff; }
+.site-shell .contact-card-call:hover { background: var(--brand-navy); color: #fff; }
 @media (max-width: 800px) {
   .site-shell .contact-band { padding: 8px 0 44px; }
   .site-shell .contact-band .wrap > .contact-card { display: grid; grid-template-columns: 1fr; min-height: 0; padding: 236px 24px 28px; border-radius: 18px; }

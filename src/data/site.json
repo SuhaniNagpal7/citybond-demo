@@ -27626,6 +27626,8 @@
     "networkCityPage": "Visit the {city} page",
     "networkCitiesLabel": "Cities we serve",
     "networkFindDealer": "Find a dealer near you",
+    "networkHeroImage": "/stock/atal-setu-bridge.webp",
+    "networkHeroImageAlt": "Aerial view of a long highway bridge crossing the sea near Mumbai",
     "cityEyebrow": "Our network",
     "cityChipTitle": "CityBond in {city}",
     "cityStoryTitle": "CityBond in {city}",

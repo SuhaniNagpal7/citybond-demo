@@ -53,9 +53,14 @@
 }
 
 /* Our Network: stats-first editorial page */
-.nwe-map-band { background: linear-gradient(180deg, #f3f2f9, #ecebf6); border-block: 1px solid var(--line); padding-block: 8px; }
-.nwe-map-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 48px; align-items: center; }
-.network-page .nwe-map { width: 100%; max-width: 680px; margin: -16px auto -64px; background: none; }
+.nwe-map-band { position: relative; padding-block: 56px 64px; }
+/* short centred lines above and below the map section (not full width) */
+.nwe-map-band::before, .nwe-map-band::after { content: ""; position: absolute; left: 50%; width: min(60%, 820px); height: 1px; background: #e2e1ea; transform: translateX(-50%); }
+.nwe-map-band::before { top: 0; }
+.nwe-map-band::after { bottom: 0; }
+.nwe-map-layout { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: 72px; align-items: center; }
+/* no panel: just the India outline on white */
+.network-page .nwe-map { width: 100%; max-width: 640px; margin: 0 0 -56px; padding: 0; background: none; }
 .network-page .nwe-map > button { width: 12px; height: 12px; }
 .site-shell .nwe-story { margin: 0 0 22px; font-size: 15px; line-height: 1.7; color: var(--muted); }
 .nwe-card { padding: 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 16px 32px -28px rgb(32 30 87 / .45); }
@@ -70,13 +75,14 @@
 .nwe-card-contacts a > span { display: inline-flex; }
 .nwe-card-button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 10px 16px; border: 1.5px solid var(--brand-navy); border-radius: 9px; background: transparent; color: var(--brand-navy); font-size: 14px; font-weight: 500; line-height: 1; transition: background .25s, color .25s; }
 .nwe-card-button > span { font-size: 14px; line-height: 1; transition: transform .25s; }
-.nwe-card-button:hover { background: var(--brand-navy); color: #fff; }
+.network-page .nwe-card-button:hover { background: var(--brand-navy); color: #fff; }
 .nwe-card-button:hover > span { transform: translate(2px, -2px); }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes nwe-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 }
 @media (max-width: 900px) {
-  .nwe-map-band { padding-block: 20px; }
+  .nwe-map-band { padding-block: 32px 40px; }
+  .nwe-map-band::before, .nwe-map-band::after { width: 70%; }
   .nwe-map-layout { grid-template-columns: 1fr; gap: 28px; }
 }
 @media (max-width: 560px) {
@@ -86,8 +92,7 @@
 .nwe-cities { padding-block: 56px 64px; }
 .nwe-cities > h2 { font-family: var(--font-sans); font-size: 26px; font-weight: 500; margin: 0 0 20px; color: var(--ink); }
 .nwe-cities ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 40px; list-style: none; margin: 0; padding: 0; }
-.nwe-cities li { border-bottom: 1px solid var(--line); }
-.nwe-cities :is(a, button) { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
+.nwe-cities :is(a, button) { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
 .nwe-cities img, .nwe-cities i { width: 32px; height: 32px; object-fit: contain; flex: none; transition: transform .25s; }
 .nwe-cities i { border-radius: 50%; background: var(--line); }
 .nwe-cities span { transition: color .2s; }
@@ -101,44 +106,74 @@
   .nwe-cities :is(a, button) { padding: 14px 0; gap: 10px; font-size: 16px; }
   .nwe-cities img, .nwe-cities i { width: 28px; height: 28px; }
 }
-@media (max-width: 900px) { .network-page .nwe-map { margin: 0 auto -32px; } }
+@media (max-width: 900px) { .network-page .nwe-map { margin: 0 auto; } }
 
 /* Network hero: open layout, no box. Label, headline, lead and button on the left; numbers stacked on the right */
-.network-editorial .nwe-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: 64px; align-items: center; padding-block: 52px 56px; }
+.network-editorial .nwe-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; padding-block: 52px 48px; }
+.nwe-hero-media img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; box-shadow: 0 30px 60px -40px rgb(32 30 87 / .6); }
 .network-editorial .nwe-hero .eyebrow { margin: 0; }
 .network-editorial .nwe-hero h1 { margin: 12px 0 22px; font-size: clamp(40px, 4.4vw, 68px); line-height: .95; color: var(--ink); text-wrap: balance; }
 .network-editorial .nwe-hero h1 span { display: block; color: var(--brand-red); }
 .site-shell .network-editorial .nwe-lead { max-width: 52ch; margin: 0 0 26px; font-size: 17px; line-height: 1.65; color: var(--brand-muted); }
 .nwe-hero-button { display: inline-flex; align-items: center; gap: 12px; padding: 13px 22px; border: 1.5px solid var(--brand-navy); border-radius: 999px; color: var(--brand-navy); font-size: 15px; font-weight: 500; line-height: 1; white-space: nowrap; transition: background .25s, color .25s; }
 .nwe-hero-button > span { font-size: 16px; transition: transform .25s; }
-.nwe-hero-button:hover { background: var(--brand-navy); color: #fff; }
+.network-page .nwe-hero-button:hover { background: var(--brand-navy); color: #fff; }
 .nwe-hero-button:hover > span { transform: translate(2px, -2px); }
-.nwe-stats { display: grid; margin: 0; padding-left: 32px; border-left: 1px solid var(--line); }
-.nwe-stats div { display: flex; flex-direction: column; gap: 6px; padding: 16px 0; }
-.nwe-stats div + div { border-top: 1px solid var(--line); }
-.nwe-stats dd { margin: 0; font-family: var(--font-heading); font-size: clamp(40px, 3.6vw, 56px); line-height: .9; color: var(--ink); }
-.nwe-stats dd span { color: var(--brand-red); }
-.nwe-stats dt { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--brand-muted); }
 html { scroll-behavior: smooth; }
 #network-map { scroll-margin-top: 90px; }
 @media (prefers-reduced-motion: no-preference) {
   .nwe-hero-copy > * { animation: nwe-rise .7s cubic-bezier(.22, 1, .36, 1) both; }
   .nwe-hero-copy > :nth-child(2) { animation-delay: .08s; }
   .nwe-hero-copy > :nth-child(3) { animation-delay: .16s; }
-  .nwe-stats div { animation: nwe-rise .8s cubic-bezier(.22, 1, .36, 1) both; }
-  .nwe-stats div:nth-child(1) { animation-delay: .25s; }
-  .nwe-stats div:nth-child(2) { animation-delay: .35s; }
-  .nwe-stats div:nth-child(3) { animation-delay: .45s; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media (max-width: 800px) {
-  .network-editorial .nwe-hero { grid-template-columns: 1fr; gap: 28px; padding-block: 32px 36px; }
+  .network-editorial .nwe-hero { grid-template-columns: 1fr; gap: 28px; padding-block: 32px 32px; }
+  .nwe-hero-media img { aspect-ratio: 16 / 10; border-radius: 16px; }
   .network-editorial .nwe-hero h1 { margin: 14px 0 16px; font-size: 36px; }
   .site-shell .network-editorial .nwe-lead { font-size: 15px; }
   .nwe-hero-button { width: 100%; justify-content: center; }
-  .nwe-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; border-left: 0; border-top: 1px solid var(--line); }
-  .nwe-stats div { padding: 14px 0 0; }
-  .nwe-stats div + div { border-top: 0; padding-left: 14px; border-left: 1px solid var(--line); }
-  .nwe-stats dd { font-size: 34px; }
+}
+
+/* The network numbers as a full-width navy strip under the hero */
+.nwe-stats-strip { padding-bottom: 24px; }
+.nwe-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: 0; padding: 0; }
+.nwe-stats div { position: relative; display: flex; align-items: baseline; gap: 14px; padding: 22px 0 22px 40px; }
+.nwe-stats div:first-child { padding-left: 0; }
+/* short divider: it stops short of the top and bottom of each number */
+.nwe-stats div + div::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 1px; background: #d9d8ea; }
+.nwe-stats dd { margin: 0; font-family: var(--font-heading); font-size: clamp(44px, 4.4vw, 68px); line-height: .9; color: var(--ink); }
+.nwe-stats dd span { color: var(--brand-red); }
+.nwe-stats dt { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--brand-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .nwe-stats div { animation: nwe-rise .8s cubic-bezier(.22, 1, .36, 1) both; }
+  .nwe-stats div:nth-child(2) { animation-delay: .1s; }
+  .nwe-stats div:nth-child(3) { animation-delay: .2s; }
+}
+@media (max-width: 800px) {
+  .nwe-stats div { flex-direction: column; gap: 4px; padding: 14px 0 14px 14px; }
+  .nwe-stats div:first-child { padding-left: 0; }
+  .nwe-stats dd { font-size: 36px; }
   .nwe-stats dt { font-size: 10px; letter-spacing: .1em; }
 }
+
+/* Map motion: the outline draws in, cities pop in one by one, the selected city pulses; hero photo slowly zooms */
+@media (prefers-reduced-motion: no-preference) {
+  .nwe-map svg path { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; }
+  .nwe-map > button { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+  .nwe-map.is-live svg path { animation: nwe-draw 1.6s cubic-bezier(.65, 0, .35, 1) forwards, nwe-fill .8s 1.1s ease forwards; }
+  .nwe-map.is-live > button { animation: nwe-pop .5s cubic-bezier(.34, 1.56, .64, 1) forwards; animation-delay: calc(1s + var(--i, 0) * 70ms); }
+  .nwe-map > button.active::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--brand-red); animation: nwe-pulse 2s ease-out infinite; pointer-events: none; }
+  .nwe-map > button { transition: transform .2s; }
+  .nwe-map.is-live > button:hover { transform: translate(-50%, -50%) scale(1.35); }
+  .nwe-hero-media { overflow: hidden; border-radius: 20px; }
+  .nwe-hero-media img { animation: nwe-zoom 14s ease-out both; }
+  @keyframes nwe-draw { to { stroke-dashoffset: 0; } }
+  @keyframes nwe-fill { to { fill-opacity: 1; } }
+  @keyframes nwe-pop { to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+  @keyframes nwe-pulse { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
+  @keyframes nwe-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+}
+
+/* The shared list inside a page body that already has its own width (e.g. the catalogue page) */
+.nwe-cities.cities-inline { width: auto; padding-block: 32px; }

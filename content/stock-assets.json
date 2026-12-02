@@ -22,7 +22,7 @@
       "path": "/stock/stone-corner.webp",
       "source": "https://unsplash.com/photos/a-building-with-a-clock-on-the-side-of-it-SEm6lii1e8s",
       "download": "https://images.unsplash.com/photo-1636814661853-f65b42a55b08?auto=format&fit=max&w=2200&q=88",
-      "photographer": "No\u00eb Baeten",
+      "photographer": "Noë Baeten",
       "description": "Minimal architectural corner with warm stone panels against a teal sky.",
       "alt": "Stock architectural inspiration: Minimal architectural corner with warm stone panels against a teal sky.",
       "license": "Unsplash License",
@@ -133,6 +133,21 @@
       "licenseUrl": "https://unsplash.com/license",
       "provenance": "Retained original prototype asset; source recorded in initial README (commit 1afaa5a).",
       "usage": "Architectural inspiration only; not a CityBond installation."
+    },
+    {
+      "id": "atal-setu-bridge",
+      "path": "/stock/atal-setu-bridge.webp",
+      "source": "https://unsplash.com/photos/an-aerial-view-of-a-highway-with-a-bridge-in-the-background-mH71SDPicoE",
+      "download": "https://images.unsplash.com/photo-1708357048212-1cdb297bb424?auto=format&fit=max&w=2200&q=88",
+      "photographer": "Drone Master",
+      "description": "Aerial view of the Atal Setu sea bridge and highway near Mumbai under a clear sky.",
+      "alt": "Aerial view of a long highway bridge crossing the sea near Mumbai",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "usage": "Temporary inspirational stock photography. Not a CityBond project, factory, or product installation.",
+      "width": 2200,
+      "height": 1407,
+      "bytes": 467810
     }
   ]
 }
