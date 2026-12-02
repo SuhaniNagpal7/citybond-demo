@@ -97,18 +97,13 @@
 .site-shell .city-faq-answer p { margin: 0 0 18px; max-width: 64ch; font-size: 15px; line-height: 1.7; color: var(--muted); }
 /* The long city paragraph: a short preview that expands */
 .city-story { margin-block: 56px 64px; padding: 4px 0 4px 32px; border-left: 4px solid var(--brand-red); }
-.city-story-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 12px; }
-.city-story-head .eyebrow { margin: 0; }
-.city-story-head h2 { margin: 0; font-size: 24px; line-height: 1; color: var(--ink); }
-.city-story-body { position: relative; }
-.city-story-text { max-height: 7.2em; overflow: hidden; transition: max-height .5s cubic-bezier(.22, 1, .36, 1); -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
-.city-story-body.is-open .city-story-text { max-height: 200em; -webkit-mask-image: none; mask-image: none; }
+.city-story h2 { margin: 0 0 12px; font-size: 24px; line-height: 1; color: var(--ink); }
 .site-shell .city-story-text p { margin: 0 0 14px; font-size: 15px; line-height: 1.8; color: var(--muted); }
-.city-story-toggle { display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; padding: 0; border: 0; background: none; color: var(--brand-navy); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
-.city-story-toggle:hover { color: var(--brand-red); }
-.city-story-toggle > span { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .3s; }
-.city-story-body.is-open .city-story-toggle > span { transform: translateY(2px) rotate(-135deg); }
-@media (prefers-reduced-motion: reduce) { .city-faq-answer, .city-story-text { transition: none; } }
+.site-shell .city-story-text p:last-child { margin-bottom: 0; }
+/* Read more / Show less sits inline at the end of the text, in the same font as the text */
+.site-shell .city-story-toggle { display: inline; padding: 0; border: 0; background: none; font: inherit; color: var(--brand-navy); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; }
+.site-shell .city-story-toggle:hover { color: var(--brand-red); }
+@media (prefers-reduced-motion: reduce) { .city-faq-answer { transition: none; } }
 @media (max-width: 900px) { .city-story { margin-block: 36px 44px; padding-left: 20px; } }
 
 /* Industries we serve: a full-width navy strip between the products and Why CityBond */

@@ -1902,14 +1902,20 @@ function CityPage({ page }: { page: ContentPage }) {
         </div>)}</div>
       </section>}
       {story.length > 0 && <section className="wrap city-story">
-        <div className="city-story-head">
-          <p className="eyebrow">{u.cityEyebrow}</p>
-          <h2>{u.cityStoryTitle.replace("{city}", cityName)}</h2>
-        </div>
-        <div className={`city-story-body${storyOpen ? " is-open" : ""}`}>
-          <div className="city-story-text" id="city-story-text">{story.map((t, i) => <p key={i}>{t}</p>)}</div>
-          <button type="button" className="city-story-toggle" aria-expanded={storyOpen} aria-controls="city-story-text" onClick={() => setStoryOpen(open => !open)}>{storyOpen ? u.cityStoryLess : u.cityStoryMore}<span aria-hidden="true" /></button>
-        </div>
+        <h2>{u.cityStoryTitle.replace("{city}", cityName)}</h2>
+        {(() => {
+          // Collapsed: the opening cut at a word near 280 characters, with Read more inline at the end of the text.
+          const limit = 280;
+          const full = story.join(" ");
+          const fits = full.length <= limit;
+          const cut = full.length > limit ? full.slice(0, full.lastIndexOf(" ", limit)).replace(/[\s,;:.]+$/, "") : full;
+          const toggle = (label: string) => <> <button type="button" className="city-story-toggle" aria-expanded={storyOpen} aria-controls="city-story-text" onClick={() => setStoryOpen(open => !open)}>{label}</button></>;
+          return <div className="city-story-text" id="city-story-text">
+            {fits ? <p>{full}</p>
+              : storyOpen ? story.map((t, i) => <p key={i}>{t}{i === story.length - 1 && toggle(u.cityStoryLess)}</p>)
+              : <p>{cut}…{toggle(u.cityStoryMore)}</p>}
+          </div>;
+        })()}
       </section>}
       <ContactSection />
     </div>
