@@ -2227,7 +2227,6 @@ export function Website({
 function VisualizerPage({ page }: { page: ContentPage }) {
   const c = useContent();
   const u = c.ui;
-  const steps = [1, 2, 3].map(n => ({ title: u[`visualizerPageStep${n}`], text: u[`visualizerPageStep${n}Text`] }));
   return (
     <div className="visualizer-page">
       <section className="wrap viz-hero">
@@ -2235,12 +2234,7 @@ function VisualizerPage({ page }: { page: ContentPage }) {
           <p className="eyebrow">{page.eyebrow}</p>
           <h1>{page.title}</h1>
           <p className="viz-hero-description">{page.description}</p>
-          <ul className="viz-facts">{[u.visualizerFact1, u.visualizerFact2, u.visualizerFact3].filter(Boolean).map(fact => <li key={fact}>{fact}</li>)}</ul>
         </div>
-        <ol className="viz-how" aria-label={u.visualizerHowTitle}>
-          <li className="viz-how-title" aria-hidden="true">{u.visualizerHowTitle}</li>
-          {steps.map((step, i) => <li key={i}><span>{String(i + 1).padStart(2, "0")}</span><div><strong>{step.title}</strong><p>{step.text}</p></div></li>)}
-        </ol>
       </section>
       <section className="viz-stage-band" aria-label={u.visualizerEyebrow}>
         <div className="wrap">

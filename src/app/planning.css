@@ -54,18 +54,9 @@
 }
 
 /* Visualizer page: hero with how-it-works, the tool on a lavender band, tips and a Third Eye View pointer */
-.visualizer-page .viz-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 56px; align-items: end; padding-block: 48px 40px; }
+.visualizer-page .viz-hero { padding-block: 48px 36px; }
 .visualizer-page .viz-hero h1 { font-size: clamp(44px, 5.4vw, 80px); line-height: .95; margin: 10px 0 18px; }
 .site-shell .visualizer-page .viz-hero-description { max-width: 46ch; font-size: 18px; line-height: 1.65; color: var(--muted); margin: 0; }
-.viz-facts { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 24px 0 0; }
-.viz-facts li { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 14px; color: var(--ink); }
-.viz-facts li::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--brand-red); vertical-align: middle; }
-.viz-how { list-style: none; margin: 0; padding: 26px 28px; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: 0 18px 40px -30px rgb(32 30 87 / .35); display: grid; gap: 18px; }
-.viz-how-title { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--brand-muted); }
-.viz-how li:not(.viz-how-title) { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
-.viz-how li > span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--brand-navy); color: #fff; font-size: 14px; font-weight: 600; }
-.viz-how strong { display: block; font-size: 17px; color: var(--ink); margin: 2px 0 3px; }
-.site-shell .viz-how p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
 .viz-stage-band { background: linear-gradient(180deg, #f3f2f9, #ecebf6); border-block: 1px solid var(--line); padding-block: 40px 48px; }
 .viz-stage-band .nv { padding-top: 20px; }
 /* Third Eye View pointer: light card with the 3D drawing beside the finished project */
@@ -76,16 +67,10 @@
 .viz-third-eye-media img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 14px; box-shadow: 0 16px 32px -24px rgb(32 30 87 / .5); }
 @media (max-width: 900px) {
   .visualizer-page .viz-hero { grid-template-columns: 1fr; gap: 28px; padding-block: 32px 28px; }
-  .viz-how { padding: 20px; }
   .viz-stage-band { padding-block: 24px 28px; }
   .viz-third-eye { grid-template-columns: 1fr; gap: 24px; padding: 22px; margin-block: 16px 48px; }
 }
 @media (max-width: 600px) {
-  .site-shell .viz-how p { display: none; }
-  .viz-how { gap: 10px; padding: 16px 18px; }
-  .viz-how li:not(.viz-how-title) { grid-template-columns: 34px 1fr; align-items: center; gap: 12px; }
-  .viz-how li > span { width: 34px; height: 34px; font-size: 12px; }
-  .viz-how strong { font-size: 16px; margin: 0; }
   .visualizer-page .viz-hero-description { font-size: 16px; }
 }
 
@@ -146,14 +131,7 @@
   .viz-hero-copy > :nth-child(3), .te-hero-copy > :nth-child(3) { animation-delay: .16s; }
   .viz-hero-copy > :nth-child(4), .te-hero-copy > :nth-child(4) { animation-delay: .24s; }
   .viz-hero-copy > :nth-child(n+5), .te-hero-copy > :nth-child(n+5) { animation-delay: .32s; }
-  .viz-how { animation: page-fade-scale .8s .15s cubic-bezier(.22, 1, .36, 1) both; }
-  .viz-how li:not(.viz-how-title) { animation: page-rise .6s cubic-bezier(.22, 1, .36, 1) both; }
-  .viz-how li:nth-child(2) { animation-delay: .35s; }
-  .viz-how li:nth-child(3) { animation-delay: .47s; }
-  .viz-how li:nth-child(4) { animation-delay: .59s; }
   .te-hero .te-compare { animation: page-fade-scale .9s .2s cubic-bezier(.22, 1, .36, 1) both; }
-  .viz-facts li { transition: transform .25s, border-color .25s; }
-  .viz-facts li:hover { transform: translateY(-2px); border-color: var(--brand-lavender); }
   .viz-third-eye-media img, .te-finish-grid > div { transition: transform .5s cubic-bezier(.22, 1, .36, 1), box-shadow .5s; }
   .viz-third-eye:hover .viz-third-eye-media > :first-child img, .viz-third-eye:hover .viz-third-eye-media > img:first-child { transform: translateY(-4px) rotate(-.6deg); }
   .viz-third-eye:hover .viz-third-eye-media > :last-child img, .viz-third-eye:hover .viz-third-eye-media > img:last-child, .viz-third-eye:hover .te-finish-grid > div { transform: translateY(-4px) rotate(.6deg); }
