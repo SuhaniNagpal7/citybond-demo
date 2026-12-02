@@ -1667,10 +1667,133 @@ function CompanyPage({ page }: { page: ContentPage }) {
     <ContactSection />
   </div>;
 }
+const CITY_SECTIONS = ["CityBond: Reliable", "Trusted by Names", "Approved By Leading Brands", "High-Performance Product Range", "Download Latest Brochure", "Industries We Serve", "Why Citybond", "Request a Call-back", "Frequently Asked Questions"];
+/** The 18 city pages share one structure; detect it by their section headings. */
+function isCityPage(page?: OriginalPage) {
+  const headings = page?.blocks.filter(b => b.type === "heading").map(b => b.text.toLowerCase()) || [];
+  return ["industries we serve", "why citybond?", "frequently asked questions"].every(h => headings.includes(h));
+}
+const firstSentence = (text = "") => text.match(/^.+?[.!?](?=\s|$)/)?.[0] || text;
+/** One template for every city page: content comes from that city's imported copy. */
+function CityPage({ page }: { page: ContentPage }) {
+  const c = useContent();
+  const u = c.ui;
+  const original = useOriginalPage()!;
+  const blocks = original.blocks;
+  const at = (label: string) => blocks.findIndex(b => b.type === "heading" && b.text.toLowerCase().startsWith(label.toLowerCase()));
+  const section = (label: string) => {
+    const start = at(label);
+    if (start < 0) return [];
+    const next = blocks.findIndex((b, i) => i > start && b.type === "heading" && CITY_SECTIONS.some(l => b.text.toLowerCase().startsWith(l.toLowerCase())));
+    return blocks.slice(start + 1, next < 0 ? undefined : next);
+  };
+  const text = (label: string) => section(label).find(b => b.type === "paragraph")?.text;
+  const heading = (label: string) => blocks[at(label)]?.text || label;
+  const office = c.offices.find(o => o.city.toLowerCase().slice(0, 3) === page.slug.slice(0, 3)); // "vijyawada" page, "Vijayawada" office
+  const network = c.originalPages.find(p => p.route === "network");
+  const iconBlock = network?.blocks.find(b => b.type === "paragraph" && b.text.toLowerCase().slice(0, 3) === page.slug.slice(0, 3));
+  const icon = iconBlock ? network?.media.find(m => m.at === iconBlock.id && m.layout === "icon")?.images[0] : undefined;
+  const products = section("High-Performance Product Range").filter(b => b.type === "link").map(b => {
+    const slug = b.href.replace(/^\/+|\/+$/g, "");
+    const product = c.products.find(p => p.slug === slug);
+    return { href: b.href, name: product?.name || b.text.split(" Series")[0] + " Series", image: product?.image, imageAlt: product?.imageAlt || "", text: b.text.replace(/^\S+ Series\s*/, "") };
+  });
+  const industries = section("Industries We Serve").filter(b => b.type === "paragraph").slice(1).map(b => b.text);
+  const why = section("Why Citybond");
+  const reasons = why.flatMap((b, i) => b.type === "heading" ? [{ title: b.text, text: why[i + 1]?.type === "paragraph" ? why[i + 1].text : "" }] : []);
+  const faqBlocks = section("Frequently Asked Questions");
+  const faqs = faqBlocks.flatMap((b, i) => b.type === "heading" ? [{ q: b.text, a: faqBlocks[i + 1]?.text || "" }] : []);
+  // The closing city paragraph is one long block; split it into short paragraphs of three sentences.
+  const story = faqBlocks.filter((b, i) => b.type === "paragraph" && faqBlocks[i - 1]?.type !== "heading").flatMap(b => {
+    const sentences = b.text.match(/[^.!?]+[.!?]+(\s+|$)/g) || [b.text];
+    return Array.from({ length: Math.ceil(sentences.length / 3) }, (_, i) => sentences.slice(i * 3, i * 3 + 3).join("").trim());
+  });
+  const cityName = office?.city || page.slug.replace(/^./, ch => ch.toUpperCase());
+  // FAQ accordion keeps exactly one answer open; the closing city paragraph starts collapsed.
+  const [openFaq, setOpenFaq] = useState(0);
+  const [storyOpen, setStoryOpen] = useState(false);
+  return (
+    <div className="city-page">
+      <section className="wrap city-hero">
+        <div className="city-hero-copy">
+          <p className="eyebrow">{u.cityEyebrow} · {office?.state || cityName}</p>
+          <h1>{original.title || page.title}</h1>
+          <p className="city-lead">{firstSentence(original.description || page.description)}</p>
+          <div className="city-actions">
+            <Button href="/contact">{heading("Request a Call-back")}</Button>
+            <Link className="city-outline" href="/catalogue-download">{heading("Download Latest Brochure")}<Arrow /></Link>
+          </div>
+        </div>
+        <div className="city-hero-media">
+          <Photo src={page.image} alt={page.imageAlt || `CityBond ACP facade in ${cityName}`} eager />
+          {office && <div className="city-chip">
+            {icon ? <img src={icon.image} alt="" /> : <i aria-hidden="true" />}
+            <div><strong>{u.cityChipTitle.replace("{city}", cityName)}</strong>
+              <a href={`tel:${office.phone.replaceAll(" ", "")}`}>{office.phone}</a></div>
+          </div>}
+        </div>
+      </section>
+      {at("CityBond: Reliable") >= 0 && <section className="wrap city-about">
+        <h2>{heading("CityBond: Reliable")}</h2>
+        <div>
+          <p className="city-about-lead">{firstSentence(text("CityBond: Reliable"))}</p>
+          <p className="city-about-rest">{(text("CityBond: Reliable") || "").slice(firstSentence(text("CityBond: Reliable")).length).trim()}</p>
+        </div>
+      </section>}
+      {c.brands.length > 0 && at("Approved By Leading Brands") >= 0 && <section className="wrap city-brands">
+        <div className="city-brands-head">
+          <h2>{at("Trusted by Names") >= 0 ? heading("Trusted by Names") : heading("Approved By Leading Brands")}</h2>
+        </div>
+        <div className="city-brand-logos">{c.brands.map(b => <span key={b.name}>{b.image ? <Photo src={b.image} alt={b.imageAlt} /> : b.name}</span>)}</div>
+      </section>}
+      {products.length > 0 && <section className="wrap city-products">
+        <div className="city-section-head"><h2>{heading("High-Performance Product Range")}</h2><p>{text("High-Performance Product Range")}</p></div>
+        <div className="city-product-grid">{products.map(p => <Link key={p.href} href={p.href} className="city-product">
+          {p.image && <Photo src={p.image} alt={p.imageAlt} />}
+          <div><h3>{p.name}</h3><p>{p.text}</p><span className="city-product-link">{u.explore}<Arrow /></span></div>
+        </Link>)}</div>
+      </section>}
+      <section className="city-band">
+        <div className="wrap city-why">
+          <div className="city-section-head">
+            <h2>{heading("Why Citybond")}</h2>
+            <p>{why.find(b => b.type === "paragraph")?.text}</p>
+          </div>
+          <ol className="city-reasons">{reasons.map((r, i) => <li key={r.title}><span>{String(i + 1).padStart(2, "0")}</span><h3>{r.title}</h3><p>{r.text}</p></li>)}</ol>
+        </div>
+      </section>
+      {industries.length > 0 && <section className="city-industries" aria-label={heading("Industries We Serve")}>
+        <div className="wrap">
+          <p>{heading("Industries We Serve")}</p>
+          <ul>{industries.map(item => <li key={item}>{item}</li>)}</ul>
+        </div>
+      </section>}
+      {faqs.length > 0 && <section className="wrap city-faq">
+        <h2>{heading("Frequently Asked Questions")}</h2>
+        <div>{faqs.map((f, i) => <div className="city-faq-item" key={f.q} data-open={openFaq === i || undefined}>
+          <h3><button type="button" aria-expanded={openFaq === i} aria-controls={`city-faq-${i}`} onClick={() => setOpenFaq(openFaq === i ? -1 : i)}>{f.q}<span aria-hidden="true" /></button></h3>
+          <div className="city-faq-answer" id={`city-faq-${i}`} role="region" aria-hidden={openFaq !== i}><div><p>{f.a}</p></div></div>
+        </div>)}</div>
+      </section>}
+      {story.length > 0 && <section className="wrap city-story">
+        <div className="city-story-head">
+          <p className="eyebrow">{u.cityEyebrow}</p>
+          <h2>{u.cityStoryTitle.replace("{city}", cityName)}</h2>
+        </div>
+        <div className={`city-story-body${storyOpen ? " is-open" : ""}`}>
+          <div className="city-story-text" id="city-story-text">{story.map((t, i) => <p key={i}>{t}</p>)}</div>
+          <button type="button" className="city-story-toggle" aria-expanded={storyOpen} aria-controls="city-story-text" onClick={() => setStoryOpen(open => !open)}>{storyOpen ? u.cityStoryLess : u.cityStoryMore}<span aria-hidden="true" /></button>
+        </div>
+      </section>}
+      <ContactSection />
+    </div>
+  );
+}
 function GenericPage({ page }: { page: ContentPage }) {
   const c = useContent();
   const original = useOriginalPage();
   if (page.slug.startsWith("about") || ["awards", "lalit-mittal", "mohit-mittal"].includes(page.slug)) return <CompanyPage page={page} />;
+  if (isCityPage(original)) return <CityPage page={page} />;
   if (/^[346]mm-acp-sheet$/.test(page.slug) || ["fire-retardent", "low-density-poly-ethylene", "exterior-facade", "interior-design", "brand-identity"].includes(page.slug)) return <MaterialInfoPage page={page} />;
   return (
     <>
