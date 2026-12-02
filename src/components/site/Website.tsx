@@ -6,6 +6,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -1667,6 +1668,110 @@ function CompanyPage({ page }: { page: ContentPage }) {
     <ContactSection />
   </div>;
 }
+type LegalBlock = { id: string; kind: "h2" | "h3" | "p" | "short" | "ul" | "ol"; text: string; items: string[] };
+const looksLikeHeading = (text: string) => text.length > 2 && text.length < 80 && !/[.:;,]$/.test(text.trim()) && !/^\d/.test(text);
+/** Turn imported legal copy (headings stored as plain paragraphs) into a structured document. */
+function legalBlocks(blocks: OriginalPage["blocks"]): LegalBlock[] {
+  const out: LegalBlock[] = [];
+  blocks.forEach((b, i) => {
+    const text = (b.text || "").trim();
+    if (b.type === "list") {
+      const items = b.items.map(t => t.trim()).filter(Boolean);
+      // A one-item uppercase list is how the source marks a numbered main section.
+      if (items.length === 1 && items[0] === items[0].toUpperCase() && /[A-Z]/.test(items[0])) { out.push({ id: b.id, kind: "h2", text: items[0], items: [] }); return; }
+      const prev = out[out.length - 1];
+      const ordered = items.every(t => /^\d+\.\s/.test(t));
+      const clean = items.map(t => t.replace(/^\d+\.\s*/, ""));
+      if (prev && prev.kind === (ordered ? "ol" : "ul")) prev.items.push(...clean);
+      else out.push({ id: b.id, kind: ordered ? "ol" : "ul", text: "", items: clean });
+      return;
+    }
+    if (!text) return;
+    if (text === text.toUpperCase() && /[A-Z]{3}/.test(text) && text.length < 60) { out.push({ id: b.id, kind: "h2", text, items: [] }); return; }
+    if (looksLikeHeading(text)) {
+      const next = (blocks[i + 1]?.text || blocks[i + 1]?.items?.[0] || "").trim();
+      const prevIsHeading = out.length > 0 && (out[out.length - 1].kind === "h2" || out[out.length - 1].kind === "h3");
+      // Address lines and short labels inside a section stay as text.
+      if (/\d{3}|road|ltd|area/i.test(text)) { out.push({ id: b.id, kind: "short", text, items: [] }); return; }
+      // Nest it under the current section when it continues that section's subject ("Content" → "Content Backups",
+      // "Severability and Waiver" → "Waiver"), when it directly follows a heading, or when sections are marked in capitals.
+      const parent = [...out].reverse().find(x => x.kind === "h2")?.text.toLowerCase() || "";
+      const first = text.toLowerCase().split(/\s+/)[0];
+      const continues = parent && parent !== text.toLowerCase() && first.length > 3 && parent.split(/\s+/).includes(first);
+      const lastWord = text.toLowerCase().split(/\s+/).pop() || "";
+      const endsParent = parent.endsWith(` ${lastWord}`) && text.split(/\s+/).length === 1;
+      out.push({ id: b.id, kind: (prevIsHeading && !looksLikeHeading(next)) || continues || endsParent || out.some(x => x.kind === "h2" && x.text === x.text.toUpperCase()) ? "h3" : "h2", text, items: [] });
+      return;
+    }
+    out.push({ id: b.id, kind: "p", text, items: [] });
+  });
+  return out;
+}
+const sentenceCase = (text: string) => text === text.toUpperCase() ? text.charAt(0) + text.slice(1).toLowerCase() : text;
+/** Privacy policy and terms: a readable document with a sticky contents list. */
+function LegalPage({ page }: { page: ContentPage }) {
+  const c = useContent();
+  const original = useOriginalPage();
+  const doc = useMemo(() => legalBlocks(original?.blocks || []), [original]);
+  const updated = [original?.description, ...(original?.blocks || []).slice(0, 2).map(b => b.text)].find(t => t && /updated/i.test(t));
+  const body = doc.filter(b => !(b.kind === "p" && b.text === updated));
+  const sections = body.filter(b => b.kind === "h2");
+  const [active, setActive] = useState(sections[0]?.id || "");
+  useEffect(() => {
+    const els = sections.map(s => document.getElementById(`legal-${s.id}`)).filter(Boolean) as HTMLElement[];
+    if (!els.length || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (visible) setActive(visible.target.id.replace("legal-", ""));
+    }, { rootMargin: "-120px 0px -65% 0px" });
+    els.forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, [sections]);
+  const other = page.slug === "privacy" ? c.pages.find(p => p.slug === "terms") : c.pages.find(p => p.slug === "privacy");
+  let n = 0;
+  return (
+    <div className="legal-page">
+      <section className="wrap legal-hero">
+        <p className="eyebrow">{page.eyebrow}</p>
+        <h1>{original?.title || page.title}</h1>
+        <div className="legal-meta">
+          {updated && <span>{updated.replace(/^Our Terms and Conditions were /, "").replace(/\.$/, "").replace(/^last/, "Last")}</span>}
+          {other && <Link href={`/${other.slug}`}>{other.title}<Arrow /></Link>}
+        </div>
+      </section>
+      <div className="wrap legal-layout">
+        {sections.length > 2 && <nav className="legal-toc" aria-label={c.ui.legalContents}>
+          <p>{c.ui.legalContents}</p>
+          <ol>{sections.map(s => <li key={s.id}><a href={`#legal-${s.id}`} aria-current={active === s.id ? "true" : undefined}>{sentenceCase(s.text).replace(/^\d+\.\s*/, "")}</a></li>)}</ol>
+        </nav>}
+        <article className="legal-body">
+          {body.map(b => {
+            if (b.kind === "h2") { n++; return <h2 key={b.id} id={`legal-${b.id}`}><span>{String(n).padStart(2, "0")}</span>{sentenceCase(b.text).replace(/^\d+\.\s*/, "")}</h2>; }
+            if (b.kind === "h3") return <h3 key={b.id}>{b.text}</h3>;
+            if (b.kind === "ul" || b.kind === "ol") { const L = b.kind; return <L key={b.id}>{b.items.map((t, i) => {
+              const term = t.match(/^("[^"]{1,40}")(.*)$/);
+              return <li key={i}>{term ? <><strong>{term[1]}</strong>{term[2]}</> : t}</li>;
+            })}</L>; }
+            if (/^In Short:/i.test(b.text)) return <p key={b.id} className="legal-short"><strong>In short</strong>{b.text.replace(/^In Short:\s*/i, "")}</p>;
+            const q = b.text.match(/^([^?]{8,140}\?)\s+(.+)$/);
+            if (q) return <p key={b.id} className="legal-qa"><strong>{q[1]}</strong> {q[2]}</p>;
+            // "Sensitive Information. When necessary…": bold short Title Case labels that open a paragraph.
+            const label = b.text.match(/^((?:[A-Z][\w’'-]*\s?){1,5}\.)\s+(.+)$/);
+            if (label && label[1].length < 48) return <p key={b.id} className="legal-qa"><strong>{label[1]}</strong> {label[2]}</p>;
+            return <p key={b.id} className={b.kind === "short" ? "legal-address" : undefined}>{b.text}</p>;
+          })}
+          <aside className="legal-contact">
+            <div><h2>{c.ui.legalQuestions}</h2><p>{c.ui.legalQuestionsText}</p></div>
+            <div className="legal-contact-actions">
+              <a className="legal-btn legal-btn-primary" href={`mailto:${c.site.email}`}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>{c.site.email}</a>
+              <a className="legal-btn" href={`tel:${c.site.phone.replaceAll(" ", "")}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>{c.site.phone}</a>
+            </div>
+          </aside>
+        </article>
+      </div>
+    </div>
+  );
+}
 const CITY_SECTIONS = ["CityBond: Reliable", "Trusted by Names", "Approved By Leading Brands", "High-Performance Product Range", "Download Latest Brochure", "Industries We Serve", "Why Citybond", "Request a Call-back", "Frequently Asked Questions"];
 /** The 18 city pages share one structure; detect it by their section headings. */
 function isCityPage(page?: OriginalPage) {
@@ -1794,6 +1899,7 @@ function GenericPage({ page }: { page: ContentPage }) {
   const original = useOriginalPage();
   if (page.slug.startsWith("about") || ["awards", "lalit-mittal", "mohit-mittal"].includes(page.slug)) return <CompanyPage page={page} />;
   if (isCityPage(original)) return <CityPage page={page} />;
+  if (["privacy", "terms"].includes(page.slug)) return <LegalPage page={page} />;
   if (/^[346]mm-acp-sheet$/.test(page.slug) || ["fire-retardent", "low-density-poly-ethylene", "exterior-facade", "interior-design", "brand-identity"].includes(page.slug)) return <MaterialInfoPage page={page} />;
   return (
     <>

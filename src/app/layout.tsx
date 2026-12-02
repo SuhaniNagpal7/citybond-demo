@@ -15,6 +15,7 @@ import "./company.css";
 import "./resources.css";
 import "./network.css";
 import "./city.css";
+import "./legal.css";
 import "./audience.css";
 import "./header-footer.css";
 import "./visualizer.css";
