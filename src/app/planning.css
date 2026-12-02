@@ -44,14 +44,6 @@
 .enquiry-form .form-status[role="alert"] { color: #a01b24; }
 
 .third-eye-note { margin: 32px 0 0; padding-left: 14px; border-left: 3px solid var(--brand-red); font-size: 15px; line-height: 1.6; color: var(--muted); }
-.visualizer-promo { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-bottom: 72px; padding: 36px 40px; border-radius: 20px; background: linear-gradient(115deg, #25225e, #17153f); color: #fff; }
-.site-shell .visualizer-promo .eyebrow { color: var(--brand-lavender); }
-.visualizer-promo h2 { margin: 8px 0 8px; color: #fff; font-size: clamp(26px, 2.6vw, 36px); }
-.site-shell .visualizer-promo p:not(.eyebrow) { margin: 0; max-width: 52ch; color: #d4d2e5; font-size: 16px; }
-.visualizer-promo .button { flex: none; background: #fff; color: var(--ink); }
-@media (max-width: 900px) {
-  .visualizer-promo { flex-direction: column; align-items: flex-start; padding: 28px 22px; margin-bottom: 48px; }
-}
 
 /* Visualizer page: hero with how-it-works, the tool between short centred lines, tips and a Third Eye View pointer */
 /* Hero: copy on the left, the before/after slider on the right (same layout as Third Eye View) */
@@ -80,7 +72,6 @@
   .visualizer-page .viz-hero-description { font-size: 16px; }
 }
 
-.site-shell .visualizer-promo .button:hover { background: var(--brand-red); border-color: var(--brand-red); color: #fff; }
 
 /* Third Eye View page: editorial title, a 3D-vs-actual comparison slider, then one request section */
 .third-eye-page .te-hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; padding-block: 56px 72px; }
@@ -129,13 +120,14 @@
   .te-steps li > span { font-size: 17px; }
   .site-shell .te-steps li p { font-size: 16px; padding-top: calc((var(--dot) - 24px) / 2); }
 }
-.third-eye-page .te-visualizer-card { margin-block: 64px 80px; }
+.te-visualizer-card { margin-block: 64px 80px; }
+.resources-page .te-visualizer-card { margin-top: 16px; }
 .te-visualizer-media figure { position: relative; margin: 0; }
 .te-visualizer-media figure > img, .te-finish-grid > div { display: block; width: 100%; aspect-ratio: 8 / 5; border-radius: 14px; box-shadow: 0 16px 32px -24px rgb(32 30 87 / .5); }
 .te-finish-grid > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3px; overflow: hidden; background: #fff; }
 .te-finish-grid img { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 0; box-shadow: none; aspect-ratio: auto; }
 .te-visualizer-media figcaption { position: absolute; left: 12px; bottom: 12px; padding: 6px 12px; border-radius: 999px; background: #fffffff0; color: var(--brand-navy); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
-@media (max-width: 900px) { .third-eye-page .te-visualizer-card { margin-block: 40px 48px; } }
+@media (max-width: 900px) { .te-visualizer-card { margin-block: 40px 48px; } }
 @media (max-width: 600px) {
   .te-visualizer-media figcaption { left: 8px; bottom: 8px; padding: 4px 8px; font-size: 10px; letter-spacing: .04em; white-space: nowrap; }
 }
@@ -167,8 +159,8 @@
   .te-compare:hover .te-compare-handle { transform: scale(1.08); }
 }
 
-/* Buttons on the Visualizer and Third Eye View pages: solid navy for the main action, navy outline for secondary */
-.site-shell :is(.visualizer-page, .third-eye-page) .button {
+/* Buttons on the Visualizer, Third Eye View and Resources pages: solid navy for the main action, navy outline for secondary */
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 12px;
   min-height: 48px; padding: 12px 22px; border: 1.5px solid var(--brand-navy); border-radius: 10px;
   background: var(--brand-navy); color: #fff;
@@ -176,15 +168,15 @@
   box-shadow: 0 10px 22px -14px rgb(32 30 87 / .7);
   transition: background .25s, color .25s, border-color .25s, box-shadow .25s, transform .25s;
 }
-.site-shell :is(.visualizer-page, .third-eye-page) .button > span { font-size: 17px; line-height: 1; transition: transform .25s; }
-.site-shell :is(.visualizer-page, .third-eye-page) .button:hover:not(:disabled) { background: #2d2a75; border-color: #2d2a75; color: #fff; transform: translateY(-1px); box-shadow: 0 14px 26px -14px rgb(32 30 87 / .8); }
-.site-shell :is(.visualizer-page, .third-eye-page) .button:hover:not(:disabled) > span { transform: translate(2px, -2px); }
-.site-shell :is(.visualizer-page, .third-eye-page) .button:focus-visible { outline: 3px solid var(--brand-lavender); outline-offset: 3px; }
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .button > span { font-size: 17px; line-height: 1; transition: transform .25s; }
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .button:hover:not(:disabled) { background: #2d2a75; border-color: #2d2a75; color: #fff; transform: translateY(-1px); box-shadow: 0 14px 26px -14px rgb(32 30 87 / .8); }
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .button:hover:not(:disabled) > span { transform: translate(2px, -2px); }
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .button:focus-visible { outline: 3px solid var(--brand-lavender); outline-offset: 3px; }
 /* Secondary: the cross-link cards */
-.site-shell :is(.visualizer-page, .third-eye-page) .viz-third-eye .button { background: transparent; color: var(--brand-navy); box-shadow: none; }
-.site-shell :is(.visualizer-page, .third-eye-page) .viz-third-eye .button:hover { background: var(--brand-navy); border-color: var(--brand-navy); color: #fff; box-shadow: 0 10px 22px -14px rgb(32 30 87 / .7); }
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .viz-third-eye .button { background: transparent; color: var(--brand-navy); box-shadow: none; }
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .viz-third-eye .button:hover { background: var(--brand-navy); border-color: var(--brand-navy); color: #fff; box-shadow: 0 10px 22px -14px rgb(32 30 87 / .7); }
 /* The request form's submit matches the main action */
 .site-shell .third-eye-page .enquiry-surface .button { min-width: 0; border-radius: 10px; }
 @media (max-width: 600px) {
-  .site-shell :is(.visualizer-page, .third-eye-page) .button { width: 100%; }
+  .site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .button { width: 100%; }
 }

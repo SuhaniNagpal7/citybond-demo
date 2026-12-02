@@ -39,6 +39,8 @@ function photoCaption(src: string, ui: SiteContent["ui"]) {
   return /^\/(stock|images)\//.test(src) ? ui.stockCaption : null;
 }
 const Arrow = () => <span aria-hidden="true">↗</span>;
+/** Arrow drawn as an icon, for the round arrow buttons on card photos. */
+const CardArrow = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" /></svg>;
 export function Button({
   href,
   children,
@@ -560,7 +562,7 @@ function ProductCard({ p, index = 0, collection = false }: { p: Product; index?:
         {finish && !finish.image ? <div className="swatch-tile" style={{ background: finish.hex }} aria-label={finish.name} /> : <Photo src={finish?.image || p.image} alt={finish?.name || p.imageAlt} />}
         <span className="card-index">{String(index + 1).padStart(2, "0")}</span>
         <span className="card-arrow">
-          <Arrow />
+          <CardArrow />
         </span>
       </div>
       <div className="card-heading">
@@ -716,7 +718,7 @@ function ProjectCard({ p }: { p: SiteContent["projects"][number] }) {
           <span className="stock-note">{c.ui.stockCaption}</span>
         )}
         <span className="card-arrow">
-          <Arrow />
+          <CardArrow />
         </span>
       </div>
       <div className="card-heading">
@@ -800,7 +802,7 @@ function ResourceCard({ r, reveal = true }: { r: SiteContent["resources"][number
       <div className="card-photo">
         <Photo src={r.image} alt={r.imageAlt} />
         <span className="card-arrow">
-          <Arrow />
+          <CardArrow />
         </span>
       </div>
       <p className="eyebrow">{r.type}</p>
@@ -1333,7 +1335,7 @@ function Resources() {
             ))}
         </div>
       </section>
-      <VisualizerPromo eyebrow={c.ui.planningTools} />
+      <VisualizerCard eyebrow={c.ui.planningTools} />
     </div>
   );
 }
@@ -2277,16 +2279,32 @@ function VisualizerPage({ page }: { page: ContentPage }) {
     </div>
   );
 }
-function VisualizerPromo({ eyebrow }: { eyebrow: string }) {
+/** The "Try the instant visualizer" card: a sample photo beside six CityBond finishes.
+ *  Shared by Third Eye View and Resources. */
+function VisualizerCard({ eyebrow }: { eyebrow: string }) {
   const c = useContent();
-  return <aside className="wrap visualizer-promo">
-    <div>
+  const u = c.ui;
+  // One finish from each of six collections.
+  const finishSamples = c.products.flatMap(p => p.finishes.slice(0, 1).filter(f => f.image)).slice(0, 6);
+  const media = <div className="viz-third-eye-media te-visualizer-media">
+    <figure>
+      <Photo src={u.visualizerSampleImage || "/stock/modern-residence.webp"} alt={u.thirdEyeVisualizerImageAlt} />
+      <figcaption>{u.thirdEyeVisualizerPhotoLabel}</figcaption>
+    </figure>
+    <figure className="te-finish-grid">
+      <div>{finishSamples.map(finish => <Photo key={finish.image} src={finish.image} alt={finish.name} />)}</div>
+      <figcaption>{u.thirdEyeVisualizerFinishLabel}</figcaption>
+    </figure>
+  </div>;
+  return <section className="wrap viz-third-eye te-visualizer-card">
+    <div className="viz-third-eye-copy">
       <p className="eyebrow">{eyebrow}</p>
-      <h2>{c.ui.visualizerPromoTitle}</h2>
-      <p>{c.ui.visualizerPromoText}</p>
+      <h2>{u.visualizerPromoTitle}</h2>
+      <p>{u.visualizerPromoText}</p>
+      <Button href="/visualizer">{u.visualizerPromoCta}</Button>
     </div>
-    <Button href="/visualizer">{c.ui.visualizerPromoCta}</Button>
-  </aside>;
+    {media}
+  </section>;
 }
 /** Drag (or use arrow keys) to compare the Third Eye View 3D drawing with the finished project. */
 function CompareSlider({ before, after, beforeLabel, afterLabel, label }: { before: { image: string; imageAlt: string }; after: { image: string; imageAlt: string }; beforeLabel: string; afterLabel: string; label: string }) {
@@ -2365,8 +2383,6 @@ function Visualiser() {
   const steps = stepsAt >= 0 ? blocks.slice(stepsAt + 1, uploadAt > stepsAt ? uploadAt : undefined).filter(block => block.type === "paragraph") : [];
   const comparison = original?.media.find(m => m.layout === "pair")?.images || [];
   const uploadTitle = uploadAt >= 0 ? blocks[uploadAt].text : u.file;
-  // One finish from each of six collections, for the "CityBond finishes" tile.
-  const finishSamples = c.products.flatMap(p => p.finishes.slice(0, 1).filter(f => f.image)).slice(0, 6);
   return (
     <div className="third-eye-page">
       <section className="wrap te-hero">
@@ -2393,24 +2409,7 @@ function Visualiser() {
           </div>
         </div>
       </section>
-      <section className="wrap viz-third-eye te-visualizer-card">
-        <div className="viz-third-eye-copy">
-          <p className="eyebrow">{u.thirdEyeVisualizerEyebrow}</p>
-          <h2>{u.visualizerPromoTitle}</h2>
-          <p>{u.visualizerPromoText}</p>
-          <Button href="/visualizer">{u.visualizerPromoCta}</Button>
-        </div>
-        <div className="viz-third-eye-media te-visualizer-media">
-          <figure>
-            <Photo src={u.visualizerSampleImage || "/stock/modern-residence.webp"} alt={u.thirdEyeVisualizerImageAlt} />
-            <figcaption>{u.thirdEyeVisualizerPhotoLabel}</figcaption>
-          </figure>
-          <figure className="te-finish-grid">
-            <div>{finishSamples.map(finish => <Photo key={finish.image} src={finish.image} alt={finish.name} />)}</div>
-            <figcaption>{u.thirdEyeVisualizerFinishLabel}</figcaption>
-          </figure>
-        </div>
-      </section>
+      <VisualizerCard eyebrow={u.thirdEyeVisualizerEyebrow} />
     </div>
   );
 }

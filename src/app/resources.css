@@ -1,16 +1,29 @@
-.site-shell .resources-page .intro { padding-block: 44px 36px; }
-.site-shell .resources-page .intro h1 { font-size: clamp(42px, 5vw, 72px); }
+.site-shell .resources-page .intro { padding-block: 44px 20px; }
+.site-shell .resources-page .intro h1 { font-size: clamp(40px, 4.4vw, 60px); }
 .site-shell .resources-page .intro-description { font-size: 17px; line-height: 1.7; }
-.resources-page .pills { gap: 12px; flex-wrap: wrap; }
-.site-shell .resources-page .pills button { font-size: 16px; min-height: 44px; padding: 10px 20px; cursor: pointer; }
-.site-shell .resources-page .resource-grid { gap: 36px 28px; }
-.site-shell .resources-page .all-resources { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
+/* Filters as text tabs on a thin line (same as the Products page): the active one is bold with a red underline */
+.site-shell .resources-page .pills { display: flex; flex-wrap: wrap; gap: 4px 28px; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
+.site-shell .resources-page .pills button { min-height: 0; margin-bottom: -1px; padding: 0 0 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: 15px; cursor: pointer; transition: color .15s, border-color .15s; }
+.site-shell .resources-page .pills button:hover { background: none; color: var(--ink); }
+.site-shell .resources-page .pills button[aria-pressed="true"] { background: none; color: var(--ink); border-bottom-color: var(--brand-red); font-weight: 600; }
+/* Three compact cards per row: short rounded photo, plain title, two-line description */
+.site-shell .resources-page .resource-grid { gap: 44px 28px; }
+.site-shell .resources-page .all-resources { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 32px; }
 .site-shell .resources-page .resource-card { display: block; min-width: 0; }
-.site-shell .resources-page .resource-card .card-photo { aspect-ratio: 16 / 10; width: 100%; height: auto; }
-.site-shell .resources-page .resource-card h3 { font-size: 28px; line-height: 1.2; margin-block: 12px; }
-.site-shell .resources-page .resource-card .eyebrow { font-size: 12px; margin-top: 20px; }
-.site-shell .resources-page .resource-card > p:last-child { font-size: 16px; line-height: 1.7; margin: 0; }
-.resources-page .resource-card:hover h3 { color: var(--brand-red); }
+.site-shell .resources-page .resource-card .card-photo { aspect-ratio: 16 / 10; width: 100%; height: auto; border-radius: 14px; overflow: hidden; }
+.site-shell .resources-page .resource-card .card-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.site-shell .resources-page .resource-card:hover .card-photo img { transform: scale(1.04); }
+.site-shell .resources-page .resource-card h3 { margin: 6px 0 8px; font-family: var(--font-sans); font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; text-transform: none; color: var(--ink); transition: color .2s; }
+.site-shell .resources-page .resource-card .eyebrow { font-size: 12px; margin-top: 18px; }
+.site-shell .resources-page .resource-card > p:last-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.site-shell .resources-page .resource-card:hover h3 { color: var(--brand-red); }
+/* Titles always take two lines (clamped), so descriptions start at the same height across a row */
+.site-shell .resources-page .all-resources .resource-card h3 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+@media (max-width: 760px) { .site-shell .resources-page .all-resources .resource-card h3 { min-height: 0; } }
+@media (max-width: 1000px) { .site-shell .resources-page .all-resources { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Round arrow on card photos: drawn icon, navy, fills navy on hover */
+.site-shell .resource-card .card-arrow { color: var(--brand-navy); transition: background .25s, color .25s; }
+.site-shell .resource-card:hover .card-arrow { background: var(--brand-navy); color: #fff; transform: none; }
 .resources-page :is(a, button):focus-visible { outline: 2px solid var(--brand-red); outline-offset: 4px; }
 .resource-hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 7%; padding-block: 44px 48px; }
 .resource-hero .breadcrumb { display: inline-block; font-size: 14px; margin-bottom: 28px; }
@@ -25,8 +38,8 @@
   .site-shell .resources-page .intro { padding-block: 28px; }
   .resource-hero { grid-template-columns: 1fr; gap: 28px; padding-block: 28px 36px; }
   .resource-hero > img { aspect-ratio: 3 / 2; max-height: 300px; }
-  .site-shell .resources-page .resource-grid { grid-template-columns: 1fr; gap: 32px; }
-  .site-shell .resources-page .resource-card h3 { font-size: 25px; }
+  .site-shell .resources-page .all-resources { grid-template-columns: 1fr; gap: 32px; }
+  .site-shell .resources-page .resource-card h3 { font-size: 19px; }
   .resource-body p, .resource-body li { font-size: 16px; }
 }
 .resource-request{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}.resource-request h2{margin:12px 0}.resource-request p{max-width:400px}@media(max-width:720px){.resource-request{grid-template-columns:1fr;gap:24px}}

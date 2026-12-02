@@ -328,6 +328,9 @@ export function validateContent(input: unknown) {
         footerLinks: footerLinks.some(link => link.href === "/sitemap.html") ? footerLinks : [...footerLinks, { label: "Sitemap", href: "/sitemap.html", group: "Information" }],
       } };
   }
+  // The catalogue card used a small brochure cut-out; swap in the full catalogue cover photo, unless the owner changed it.
+  if (Array.isArray(raw.resources)) raw = { ...raw, resources: (raw.resources as { slug?: string; image?: string }[]).map(r =>
+    r.slug === "product-catalogue" && r.image === "/assets/images/homepage/brochure.png" ? { ...r, image: "/citybond/catalogue-cover.webp" } : r) };
   if (raw.navRevision !== 4 && raw.site && typeof raw.site === "object") {
     const site = raw.site as { nav?: { href: string; children?: unknown[] }[] };
     const nav = Array.isArray(site.nav) ? site.nav.filter(item => item.href !== "/visualizer" || (Array.isArray(item.children) && item.children.length > 0)) : site.nav;
