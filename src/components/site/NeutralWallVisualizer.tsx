@@ -32,9 +32,9 @@ async function json(response:Response){const body=await response.json();if(!resp
 export function NeutralWallVisualizer({content:c,heading=true}:{content:SiteContent;heading?:boolean}){
  const u=c.ui,materials=useMemo(()=>fastMaterials(c.products),[c.products]),role=useJourneyRole();
  const [chosen,setChosen]=useState(()=>materials.find(m=>m.id.startsWith("wooden"))?.id||materials[0]?.id||""),[step,setStep]=useState<Step>("photo");
- const [collection,setCollection]=useState("wooden-series"),[finishPage,setFinishPage]=useState(0);
+ const [collection,setCollection]=useState("wooden-series");
  const filteredMaterials=materials.filter(m=>!collection||m.id.startsWith(collection+":"));
- const pageCount=Math.max(1,Math.ceil(filteredMaterials.length/6)),visibleMaterials=filteredMaterials.slice(finishPage*6,finishPage*6+6);
+ const visibleMaterials=filteredMaterials;
  const material=materials.find(m=>m.id===chosen)||materials[0];
  const [photoRatio,setPhotoRatio]=useState(1),[photo,setPhoto]=useState(""),[blob,setBlob]=useState<Blob|null>(null),[loadingPhoto,setLoadingPhoto]=useState(false),[error,setError]=useState("");
  const [submitting,setSubmitting]=useState(false),[reference,setReference]=useState(""),[bundle,setBundle]=useState<NeutralBundle|null>(null),[workerReady,setWorkerReady]=useState(false);
@@ -125,7 +125,9 @@ export function NeutralWallVisualizer({content:c,heading=true}:{content:SiteCont
  const resetCoverage=()=>{if(!initialMask.current)return;maskData.current=initialMask.current.slice();undo.current=[];setUndoCount(0);setMaskRevision(v=>v+1);drawCoverage();};
  const choose=(id:string)=>{setChosen(id);setAppearance("texture");};
  const download=()=>{if(!canvas.current||updating||error)return;canvas.current.toBlob(b=>{if(!b)return;const url=URL.createObjectURL(b),a=document.createElement("a");a.href=url;a.download="citybond-exterior-preview.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},"image/png");};
- const catalogueControls=<div className="nv-catalogue-tools"><select aria-label={u.visualizerCollection} value={collection} onChange={e=>{setCollection(e.target.value);setFinishPage(0);}}><option value="">{u.all}</option>{c.products.filter(p=>materials.some(m=>m.id.startsWith(p.slug+":"))).map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select>{pageCount>1&&<div><button type="button" aria-label="Previous finishes" disabled={finishPage===0} onClick={()=>setFinishPage(p=>p-1)}>‹</button><small>{finishPage+1}/{pageCount}</small><button type="button" aria-label="Next finishes" disabled={finishPage>=pageCount-1} onClick={()=>setFinishPage(p=>p+1)}>›</button></div>}</div>;
+ // A styled collection dropdown above a scrolling grid of every finish in that collection (no paging).
+ const collections=c.products.map(p=>({slug:p.slug,name:p.name,count:materials.filter(m=>m.id.startsWith(p.slug+":")).length})).filter(p=>p.count>0);
+ const catalogueControls=<label className="nv-collection"><span>{u.visualizerCollection}</span><select value={collection} onChange={e=>setCollection(e.target.value)}>{collections.map(p=><option key={p.slug} value={p.slug}>{`${p.name} · ${p.count} finishes`}</option>)}</select></label>;
  const swatches=<>{catalogueControls}<div className="nv-swatches" role="group" aria-label={u.visualizerFinish}>{visibleMaterials.map(m=><button type="button" key={m.id} aria-label={`${m.name} · ${m.finish}`} aria-pressed={chosen===m.id&&appearance==="texture"} onClick={()=>choose(m.id)}><span style={{backgroundColor:m.hex,...(m.texture?{backgroundImage:`url(${m.texture})`}:{})}}/><small>{m.finish}</small></button>)}</div></>;
  return <section ref={section} className="nv" id="visualizer" aria-label="Exterior wall visualizer" data-step={step} data-render-ms={renderMs.toFixed(1)}>
   {heading&&<header className="nv-heading"><p className="nv-kicker">{u.visualizerEyebrow}</p><h2>{u.visualizerTitle}</h2><p>{u.visualizerDescription}</p></header>}
