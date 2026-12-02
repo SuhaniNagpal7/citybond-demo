@@ -110,7 +110,7 @@ export const contentSchema = z.object({
   schemaVersion: z.literal(1),
   sourceRevision: z.literal(1).default(1),
   routeRevision: z.literal(2).default(2),
-  navRevision: z.literal(3).default(3),
+  navRevision: z.literal(4).default(4),
   copyRevision: z.literal(1).default(1),
   mediaRevision: z.literal(1).default(1),
   productMenuCategories: z.array(short.trim().min(1)).max(80).default([]),
@@ -295,8 +295,9 @@ export function validateContent(input: unknown) {
   // 1. the sitemap moves from the Resources menu to a footer link;
   // 2. a top-level Visualizer link and its page are added after Our network;
   // 3. Resources gains a Planning tools group, every journey shows the visualizer,
-  //    and the visualizer no longer carries the Third Eye View label.
-  if (raw.navRevision !== 3 && raw.site && typeof raw.site === "object") {
+  //    and the visualizer no longer carries the Third Eye View label;
+  // 4. the top-level Visualizer link leaves the menu (it is now a button beside Let's talk).
+  if (raw.navRevision !== 3 && raw.navRevision !== 4 && raw.site && typeof raw.site === "object") {
     type NavItem = { href: string; children?: { href: string }[] };
     const site = raw.site as { nav?: NavItem[]; footerLinks?: { href: string }[] };
     const footerLinks = Array.isArray(site.footerLinks) ? site.footerLinks : [];
@@ -326,6 +327,11 @@ export function validateContent(input: unknown) {
       site: { ...site, nav,
         footerLinks: footerLinks.some(link => link.href === "/sitemap.html") ? footerLinks : [...footerLinks, { label: "Sitemap", href: "/sitemap.html", group: "Information" }],
       } };
+  }
+  if (raw.navRevision !== 4 && raw.site && typeof raw.site === "object") {
+    const site = raw.site as { nav?: { href: string; children?: unknown[] }[] };
+    const nav = Array.isArray(site.nav) ? site.nav.filter(item => item.href !== "/visualizer" || (Array.isArray(item.children) && item.children.length > 0)) : site.nav;
+    raw = { ...raw, navRevision: 4, site: { ...site, nav } };
   }
   // One-time spelling fixes in imported copy (see copy-fixes.ts); later owner edits are kept.
   if (raw.copyRevision !== 1) {

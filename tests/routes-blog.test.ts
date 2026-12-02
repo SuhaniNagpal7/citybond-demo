@@ -54,3 +54,13 @@ test('older content gains required pages and editable navigation without losing 
   assert.equal(migrated.blogs.length,seed.blogs.length);
   assert.ok(migrated.site.nav[0].children.length>10);
 });
+
+test('stored menus lose the top-level Visualizer tab but keep it under Resources',()=>{
+  const old=structuredClone(seed) as typeof seed & { navRevision?: number };
+  old.navRevision=3;
+  old.site.nav=[...old.site.nav,{label:'Visualizer',href:'/visualizer',children:[]}];
+  const migrated=validateContent(old);
+  assert.ok(!migrated.site.nav.some(item=>item.href==='/visualizer'));
+  assert.ok(migrated.site.nav.find(item=>item.href==='/resources')!.children.some(child=>child.href==='/visualizer'));
+  assert.equal(migrated.navRevision,4);
+});

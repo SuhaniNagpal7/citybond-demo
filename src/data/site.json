@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "routeRevision": 2,
-  "navRevision": 3,
+  "navRevision": 4,
   "originalPages": [
     {
       "route": "4mm-acp-sheet",
@@ -27356,10 +27356,6 @@
             "group": "Cities"
           }
         ]
-      },
-      {
-        "label": "Visualizer",
-        "href": "/visualizer"
       }
     ],
     "footerLinks": [
@@ -27653,6 +27649,7 @@
     "visualizerCompareAfterAlt": "Facade after CityBond panels",
     "visualizerPromoText": "Upload a photo of your building and preview CityBond finishes on its facade in seconds.",
     "visualizerPromoCta": "Open the visualizer",
+    "headerVisualize": "Visualize",
     "planningTools": "Planning tools",
     "visualizerCollection": "Material collection",
     "homeCertificationsImage": "/assets/images/homepage/certificate.webp",

@@ -170,10 +170,16 @@ function Header() {
             {c.ui.contact}
           </Link>
         </nav>
-        <Link className="header-contact" href="/contact">
-          {c.ui.contact}
-          <Arrow />
-        </Link>
+        <div className="header-actions">
+          <Link className="header-contact" href="/contact">
+            {c.ui.contact}
+            <svg className="header-contact-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" /></svg>
+          </Link>
+          <Link className="header-visualize" href="/visualizer">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z" /><path d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z" /></svg>
+            {c.ui.headerVisualize}
+          </Link>
+        </div>
         <button
           className="menu-toggle"
           aria-controls="primary-navigation"

@@ -106,7 +106,32 @@
   .grouped-header .menu-toggle { margin-left: auto; }
 }
 
-/* Top-level links without a dropdown (e.g. Visualizer) line up with the dropdown rows on mobile. */
+/* Top-level links without a dropdown line up with the dropdown rows on mobile. */
 @media (max-width: 1000px) {
   .site-header.grouped-header nav > a:not(.mobile-contact) { display: flex; align-items: center; min-height: 48px; padding: 18px 0; margin: 0; font-size: 19px; border-bottom: 1px solid #ecebf2; }
+}
+
+/* Let's talk and Visualize sit together at the right of the bar; Visualize is filled brand red as the main action */
+.site-header.grouped-header .header-actions { display: flex; align-items: center; gap: 10px; }
+.site-header.grouped-header .header-actions .header-contact { margin: 0; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 18px 0 20px; font-size: 15px; line-height: 1; }
+.site-header.grouped-header .header-contact-arrow { flex: none; transition: transform .25s; }
+/* Let's talk fills navy with white text on hover, like the other outline buttons */
+.site-header.grouped-header .header-actions .header-contact { transition: background .25s, border-color .25s, color .25s, transform .25s, box-shadow .25s; }
+.site-header.grouped-header .header-actions .header-contact:hover { background: var(--brand-navy); border-color: var(--brand-navy); color: #fff; transform: translateY(-1px); box-shadow: 0 10px 20px -10px rgb(32 30 87 / .6); }
+.site-header.grouped-header .header-actions .header-contact:hover .header-contact-arrow { transform: translate(2px, -2px); }
+@media (prefers-reduced-motion: reduce) { .site-header.grouped-header .header-actions .header-contact, .site-header.grouped-header .header-contact-arrow { transition: none; transform: none; } }
+.site-header.grouped-header .header-visualize { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 20px 0 18px; box-shadow: 0 8px 18px -8px rgb(218 31 28 / .65); border: 1px solid var(--brand-red); border-radius: 40px; background: var(--brand-red); color: #fff; font-size: 15px; line-height: 1; white-space: nowrap; transition: background .25s, border-color .25s, box-shadow .25s, transform .25s; }
+.site-header.grouped-header .header-visualize:hover { background: #b8191a; border-color: #b8191a; color: #fff; transform: translateY(-1px); box-shadow: 0 12px 22px -8px rgb(218 31 28 / .75); }
+.site-header.grouped-header .header-visualize svg { flex: none; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+.site-header.grouped-header .header-visualize:hover svg { transform: rotate(20deg) scale(1.1); }
+@media (prefers-reduced-motion: reduce) { .site-header.grouped-header .header-visualize, .site-header.grouped-header .header-visualize svg { transition: none; transform: none; } }
+@media (max-width: 1000px) {
+  .site-header.grouped-header .header-actions { margin-left: auto; margin-right: 14px; }
+}
+@media (max-width: 600px) {
+  /* Let's talk moves into the menu; Visualize stays in the bar */
+  .site-header.grouped-header .header-actions .header-contact { display: none; }
+  .site-header.grouped-header .header-actions { margin-right: 8px; }
+  .site-header.grouped-header .header-visualize { gap: 6px; min-height: 36px; padding: 0 14px 0 12px; font-size: 14px; }
+  .grouped-header .menu-toggle { margin-left: 0; }
 }
