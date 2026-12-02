@@ -804,14 +804,23 @@ function ResourceCard({ r, reveal = true }: { r: SiteContent["resources"][number
 }
 function ContactSection() {
   const c = useContent();
+  // The Contact page's image doubles as the photo in this closing card (editable in the portal).
+  const contactImage = c.pages.find((p) => p.slug === "contact")?.image;
   return (
     <section className="contact-band">
       <div className="wrap">
-        <p className="eyebrow">{c.site.tagline}</p>
-        <h2>{c.home.contactTitle}</h2>
-        <div>
-          <p>{c.home.contactDescription}</p>
-          <Button href="/contact">{c.ui.contact}</Button>
+        <div className="contact-card" style={contactImage ? { "--contact-image": `url("${contactImage}")` } as React.CSSProperties : undefined}>
+          <div className="contact-card-copy">
+            <p className="eyebrow">{c.site.tagline}</p>
+            <h2>{c.home.contactTitle}</h2>
+          </div>
+          <div className="contact-card-actions">
+            <p>{c.home.contactDescription}</p>
+            <div>
+              <Button href="/contact">{c.ui.contact}</Button>
+              {c.site.phone && <a className="contact-card-call" href={`tel:${c.site.phone.replaceAll(" ", "")}`}>{c.ui.contactBandCall} <strong>{c.site.phone}</strong></a>}
+            </div>
+          </div>
         </div>
       </div>
     </section>
