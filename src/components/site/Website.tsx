@@ -1753,11 +1753,10 @@ function LegalPage({ page }: { page: ContentPage }) {
   return (
     <div className="legal-page">
       <section className="wrap legal-hero">
-        <p className="eyebrow">{page.eyebrow}</p>
         <h1>{original?.title || page.title}</h1>
         <div className="legal-meta">
           {updated && <span>{updated.replace(/^Our Terms and Conditions were /, "").replace(/\.$/, "").replace(/^last/, "Last")}</span>}
-          {other && <Link href={`/${other.slug}`}>{other.title}<Arrow /></Link>}
+          {other && <Link href={`/${other.slug}`}>{other.title}</Link>}
         </div>
       </section>
       <div className="wrap legal-layout">
@@ -1766,20 +1765,22 @@ function LegalPage({ page }: { page: ContentPage }) {
           <ol>{sections.map(s => <li key={s.id}><a href={`#legal-${s.id}`} aria-current={active === s.id ? "true" : undefined}>{sentenceCase(s.text).replace(/^\d+\.\s*/, "")}</a></li>)}</ol>
         </nav>}
         <article className="legal-body">
-          {body.map(b => {
+          {body.map((b, bi) => {
             if (b.kind === "h2") { n++; return <h2 key={b.id} id={`legal-${b.id}`}><span>{String(n).padStart(2, "0")}</span>{sentenceCase(b.text).replace(/^\d+\.\s*/, "")}</h2>; }
             if (b.kind === "h3") return <h3 key={b.id}>{b.text}</h3>;
             if (b.kind === "ul" || b.kind === "ol") { const L = b.kind; return <L key={b.id}>{b.items.map((t, i) => {
               const term = t.match(/^("[^"]{1,40}")(.*)$/);
               return <li key={i}>{term ? <><strong>{term[1]}</strong>{term[2]}</> : t}</li>;
             })}</L>; }
-            if (/^In Short:/i.test(b.text)) return <p key={b.id} className="legal-short"><strong>In short</strong>{b.text.replace(/^In Short:\s*/i, "")}</p>;
+            if (/^In Short:/i.test(b.text)) return <p key={b.id} className="legal-short"><strong>{c.ui.legalKeyPoint}</strong>{b.text.replace(/^In Short:\s*/i, "")}</p>;
             const q = b.text.match(/^([^?]{8,140}\?)\s+(.+)$/);
             if (q) return <p key={b.id} className="legal-qa"><strong>{q[1]}</strong> {q[2]}</p>;
             // "Sensitive Information. When necessary…": bold short Title Case labels that open a paragraph.
             const label = b.text.match(/^((?:[A-Z][\w’'-]*\s?){1,5}\.)\s+(.+)$/);
-            if (label && label[1].length < 48) return <p key={b.id} className="legal-qa"><strong>{label[1]}</strong> {label[2]}</p>;
-            return <p key={b.id} className={b.kind === "short" ? "legal-address" : undefined}>{b.text}</p>;
+            if (label && label[1].length < 48 && label[2].length > 20) return <p key={b.id} className="legal-qa"><strong>{label[1]}</strong> {label[2]}</p>;
+            // Short lines next to an address line ("71/6 F, Rama Road…") belong to the same address block.
+            const address = b.kind === "short" || (b.text.length < 60 && /\d|road|area|ltd/i.test(b.text) && [body[bi - 1], body[bi + 1]].some(x => x?.kind === "short"));
+            return <p key={b.id} className={address ? "legal-address" : undefined}>{b.text}</p>;
           })}
           <aside className="legal-contact">
             <div><h2>{c.ui.legalQuestions}</h2><p>{c.ui.legalQuestionsText}</p></div>
