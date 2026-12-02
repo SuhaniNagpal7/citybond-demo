@@ -2241,6 +2241,8 @@ function VisualizerPage({ page }: { page: ContentPage }) {
           <h1>{page.title}</h1>
           <p className="viz-hero-description">{page.description}</p>
         </div>
+        {/* Before/after example. Placeholder images for now; swap in a real visualizer result in the portal. */}
+        {u.visualizerCompareBeforeImage && u.visualizerCompareAfterImage && <CompareSlider before={{ image: u.visualizerCompareBeforeImage, imageAlt: u.visualizerCompareBeforeAlt }} after={{ image: u.visualizerCompareAfterImage, imageAlt: u.visualizerCompareAfterAlt }} beforeLabel={u.visualizerCompareBefore} afterLabel={u.visualizerCompareAfter} label={u.visualizerCompareLabel} />}
       </section>
       <section className="viz-stage-band" aria-label={u.visualizerEyebrow}>
         <div className="wrap">
@@ -2307,6 +2309,34 @@ function CompareSlider({ before, after, beforeLabel, afterLabel, label }: { befo
     <input type="range" min={0} max={100} value={Math.round(split)} aria-label={label} onKeyDown={() => { touched.current = true; }} onChange={e => { touched.current = true; setSplit(Number(e.target.value)); }} />
   </div>;
 }
+// Numbered circles joined by a line that draws down from one step to the next once the list scrolls into view.
+function StepTimeline({ steps }: { steps: { id: string; text: string }[] }) {
+  const list = useRef<HTMLOListElement>(null);
+  const [armed, setArmed] = useState(false); // motion allowed: hide the steps until they play
+  const [live, setLive] = useState(false);   // steps have played (once)
+  const [done, setDone] = useState(false);   // last step filled while the list is on screen or scrolled past
+  const [played, setPlayed] = useState(false); // first fill has happened
+  useEffect(() => {
+    const el = list.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const observer = new IntersectionObserver(entries => {
+      const entry = entries[entries.length - 1];
+      if (motion) setArmed(true); // the first callback runs straight away, before the list is reached
+      if (entry.isIntersecting) { setLive(true); setDone(true); }
+      // Scrolled back up so the list sits below the fold again: clear the fill. Scrolling on past it keeps it.
+      else if (entry.boundingClientRect.top > 0) setDone(false);
+    }, { rootMargin: "0px 0px -25% 0px" }); // start once the list is a quarter of the way up the screen
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  // The first fill waits for the line to reach the last step; later ones are quick.
+  useEffect(() => { if (done && !played) { const t = setTimeout(() => setPlayed(true), 2500); return () => clearTimeout(t); } }, [done, played]);
+  const fillDelay = armed && !played ? `${((steps.length - 1) * .6 + .3).toFixed(1)}s` : "0s";
+  return <ol ref={list} className={`te-steps${armed ? " is-armed" : ""}${live ? " is-live" : ""}${done ? " is-done" : ""}`} style={{ "--fill-delay": fillDelay } as React.CSSProperties}>
+    {steps.map((step, i) => <li key={step.id} style={{ "--i": i } as React.CSSProperties}><span>{String(i + 1).padStart(2, "0")}</span><p>{step.text}</p></li>)}
+  </ol>;
+}
 function Visualiser() {
   // Third Eye View: CityBond's in-house drawing service, kept separate from the instant visualizer.
   const c = useContent();
@@ -2340,7 +2370,7 @@ function Visualiser() {
           <div className="te-request-copy">
             {steps.length > 0 && <>
               <h2>{blocks[stepsAt].text.replace(/:\s*$/, "")}</h2>
-              <ol className="te-steps">{steps.map((step, i) => <li key={step.id}><span>{String(i + 1).padStart(2, "0")}</span><p>{step.text}</p></li>)}</ol>
+              <StepTimeline steps={steps} />
             </>}
             <p className="third-eye-note">{u.thirdEyeTurnaround}</p>
           </div>

@@ -43,7 +43,7 @@
 .enquiry-form [aria-invalid="true"] { border-color: #a01b24; }
 .enquiry-form .form-status[role="alert"] { color: #a01b24; }
 
-.third-eye-note { margin: 18px 0 0; padding-left: 14px; border-left: 3px solid var(--brand-red); font-size: 15px; line-height: 1.6; color: var(--muted); }
+.third-eye-note { margin: 32px 0 0; padding-left: 14px; border-left: 3px solid var(--brand-red); font-size: 15px; line-height: 1.6; color: var(--muted); }
 .visualizer-promo { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-bottom: 72px; padding: 36px 40px; border-radius: 20px; background: linear-gradient(115deg, #25225e, #17153f); color: #fff; }
 .site-shell .visualizer-promo .eyebrow { color: var(--brand-lavender); }
 .visualizer-promo h2 { margin: 8px 0 8px; color: #fff; font-size: clamp(26px, 2.6vw, 36px); }
@@ -53,22 +53,28 @@
   .visualizer-promo { flex-direction: column; align-items: flex-start; padding: 28px 22px; margin-bottom: 48px; }
 }
 
-/* Visualizer page: hero with how-it-works, the tool on a lavender band, tips and a Third Eye View pointer */
-.visualizer-page .viz-hero { padding-block: 48px 36px; }
+/* Visualizer page: hero with how-it-works, the tool between short centred lines, tips and a Third Eye View pointer */
+/* Hero: copy on the left, the before/after slider on the right (same layout as Third Eye View) */
+.visualizer-page .viz-hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; padding-block: 56px 64px; }
 .visualizer-page .viz-hero h1 { font-size: clamp(44px, 5.4vw, 80px); line-height: .95; margin: 10px 0 18px; }
 .site-shell .visualizer-page .viz-hero-description { max-width: 46ch; font-size: 18px; line-height: 1.65; color: var(--muted); margin: 0; }
-.viz-stage-band { background: linear-gradient(180deg, #f3f2f9, #ecebf6); border-block: 1px solid var(--line); padding-block: 40px 48px; }
+.viz-stage-band { position: relative; padding-block: 48px 40px; }
+/* Short centred lines above and below the tool, matching the Our Network map */
+.viz-stage-band::before, .viz-stage-band::after { content: ""; position: absolute; left: 50%; width: min(60%, 820px); height: 1px; background: #e2e1ea; transform: translateX(-50%); }
+.viz-stage-band::before { top: 0; }
+.viz-stage-band::after { bottom: 0; }
 .viz-stage-band .nv { padding-top: 20px; }
 /* Third Eye View pointer: light card with the 3D drawing beside the finished project */
-.viz-third-eye { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 40px; align-items: center; margin-block: 24px 80px; padding: 36px; border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(120deg, #fff 40%, #f3f2f9); }
+.viz-third-eye { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 40px; align-items: center; margin-block: 48px 80px; padding: 36px; border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(120deg, #fff 40%, #f3f2f9); }
 .viz-third-eye h2 { font-size: clamp(30px, 3vw, 44px); line-height: 1; margin: 10px 0 14px; color: var(--ink); }
 .site-shell .viz-third-eye-copy > p:not(.eyebrow) { margin: 0 0 26px; max-width: 42ch; font-size: 16px; line-height: 1.65; color: var(--muted); }
 .viz-third-eye-media { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .viz-third-eye-media img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 14px; box-shadow: 0 16px 32px -24px rgb(32 30 87 / .5); }
 @media (max-width: 900px) {
   .visualizer-page .viz-hero { grid-template-columns: 1fr; gap: 28px; padding-block: 32px 28px; }
-  .viz-stage-band { padding-block: 24px 28px; }
-  .viz-third-eye { grid-template-columns: 1fr; gap: 24px; padding: 22px; margin-block: 16px 48px; }
+  .viz-stage-band { padding-block: 32px 40px; }
+  .viz-stage-band::before, .viz-stage-band::after { width: 70%; }
+  .viz-third-eye { grid-template-columns: 1fr; gap: 24px; padding: 22px; margin-block: 32px 48px; }
 }
 @media (max-width: 600px) {
   .visualizer-page .viz-hero-description { font-size: 16px; }
@@ -92,24 +98,36 @@
 .te-compare-tag-after { right: 20px; }
 .te-compare input[type=range] { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
 .te-compare:has(input:focus-visible) .te-compare-handle { outline: 3px solid var(--brand-red); outline-offset: 3px; }
-.te-request-band { background: linear-gradient(180deg, #f3f2f9, #ecebf6); border-block: 1px solid var(--line); padding-block: 72px 88px; scroll-margin-top: 90px; }
+.te-request-band { position: relative; padding-block: 64px 72px; scroll-margin-top: 90px; }
+/* Short centred lines above and below the request, matching the Visualizer and Our Network pages */
+.te-request-band::before, .te-request-band::after { content: ""; position: absolute; left: 50%; width: min(60%, 820px); height: 1px; background: #e2e1ea; transform: translateX(-50%); }
+.te-request-band::before { top: 0; }
+.te-request-band::after { bottom: 0; }
 .te-request { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 64px; align-items: start; }
 .te-request h2 { font-size: clamp(32px, 3.2vw, 48px); line-height: .95; margin: 0 0 28px; color: var(--ink); }
-.te-steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid #d9d8ea; }
-.te-steps li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid #d9d8ea; }
-.te-steps li > span { font-family: var(--font-heading); font-size: 34px; line-height: 1; color: var(--brand-red); }
-.site-shell .te-steps li p { margin: 0; font-size: 18px; line-height: 1.5; color: var(--ink); }
+/* Steps as a vertical timeline: numbered circles joined by a line running down to the next step */
+.te-steps { --dot: 48px; list-style: none; margin: 0; padding: 0; }
+.te-steps li { position: relative; display: grid; grid-template-columns: var(--dot) 1fr; gap: 20px; align-items: start; padding: 0 0 36px; }
+.te-steps li:last-child { padding-bottom: 0; }
+.te-steps li:not(:last-child)::after { content: ""; position: absolute; left: calc(var(--dot) / 2 - 1px); top: calc(var(--dot) + 6px); bottom: 6px; width: 2px; border-radius: 2px; background: var(--brand-red); transform-origin: top; }
+.te-steps li > span { position: relative; z-index: 1; display: grid; place-items: center; width: var(--dot); height: var(--dot); border: 1.5px solid var(--brand-red); border-radius: 50%; background: #fff; font-family: var(--font-heading); font-size: 20px; line-height: 1; color: var(--brand-red); transition: background .3s, color .3s; }
+.te-steps li:hover > span { background: var(--brand-red); color: #fff; }
+/* The last step fills once the list has been scrolled to, and clears again when scrolled back above it */
+.te-steps.is-done li:last-child > span { background: var(--brand-red); color: #fff; transition-delay: var(--fill-delay, 0s); }
+.site-shell .te-steps li p { margin: 0; padding-top: calc((var(--dot) - 27px) / 2); font-size: 18px; line-height: 1.5; color: var(--ink); }
 @media (max-width: 900px) {
   .third-eye-page .te-hero { grid-template-columns: 1fr; gap: 28px; padding-block: 32px 44px; }
     .te-compare { border-radius: 16px; aspect-ratio: 4 / 3; }
   .te-compare-tag { top: 12px; padding: 6px 10px; font-size: 11px; }
   .te-compare-tag-before { left: 12px; }
   .te-compare-tag-after { right: 12px; }
-  .te-request-band { padding-block: 44px 56px; }
+  .te-request-band { padding-block: 40px 48px; }
+  .te-request-band::before, .te-request-band::after { width: 70%; }
   .te-request { grid-template-columns: 1fr; gap: 40px; }
-  .te-steps li { grid-template-columns: 48px 1fr; padding: 16px 0; }
-  .te-steps li > span { font-size: 28px; }
-  .site-shell .te-steps li p { font-size: 16px; }
+  .te-steps { --dot: 40px; }
+  .te-steps li { gap: 16px; padding-bottom: 28px; }
+  .te-steps li > span { font-size: 17px; }
+  .site-shell .te-steps li p { font-size: 16px; padding-top: calc((var(--dot) - 24px) / 2); }
 }
 .third-eye-page .te-visualizer-card { margin-block: 64px 80px; }
 .te-visualizer-media figure { position: relative; margin: 0; }
@@ -131,12 +149,20 @@
   .viz-hero-copy > :nth-child(3), .te-hero-copy > :nth-child(3) { animation-delay: .16s; }
   .viz-hero-copy > :nth-child(4), .te-hero-copy > :nth-child(4) { animation-delay: .24s; }
   .viz-hero-copy > :nth-child(n+5), .te-hero-copy > :nth-child(n+5) { animation-delay: .32s; }
-  .te-hero .te-compare { animation: page-fade-scale .9s .2s cubic-bezier(.22, 1, .36, 1) both; }
+  :is(.te-hero, .viz-hero) .te-compare { animation: page-fade-scale .9s .2s cubic-bezier(.22, 1, .36, 1) both; }
   .viz-third-eye-media img, .te-finish-grid > div { transition: transform .5s cubic-bezier(.22, 1, .36, 1), box-shadow .5s; }
   .viz-third-eye:hover .viz-third-eye-media > :first-child img, .viz-third-eye:hover .viz-third-eye-media > img:first-child { transform: translateY(-4px) rotate(-.6deg); }
   .viz-third-eye:hover .viz-third-eye-media > :last-child img, .viz-third-eye:hover .viz-third-eye-media > img:last-child, .viz-third-eye:hover .te-finish-grid > div { transform: translateY(-4px) rotate(.6deg); }
-  .te-steps li > span { transition: transform .3s cubic-bezier(.22, 1, .36, 1); display: inline-block; }
-  .te-steps li:hover > span { transform: translateX(4px); }
+  /* Steps, one beat (0.6s) each: the circle grows in, its text slides in, then the line draws down
+     and reaches the next circle exactly as that circle starts. */
+  @keyframes te-step-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+  @keyframes te-step-text { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+  @keyframes te-step-draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .te-steps.is-armed li > span, .te-steps.is-armed li p { opacity: 0; }
+  .te-steps.is-armed li::after { transform: scaleY(0); }
+  .te-steps.is-live li > span { animation: te-step-pop .4s calc(var(--i) * .6s) cubic-bezier(.22, 1, .36, 1) both; }
+  .te-steps.is-live li p { animation: te-step-text .5s calc(var(--i) * .6s + .08s) cubic-bezier(.22, 1, .36, 1) both; }
+  .te-steps.is-live li::after { animation: te-step-draw .3s calc(var(--i) * .6s + .3s) cubic-bezier(.45, 0, .55, 1) both; }
   .te-compare-handle { transition: transform .25s; }
   .te-compare:hover .te-compare-handle { transform: scale(1.08); }
 }
