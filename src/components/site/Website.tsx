@@ -1964,13 +1964,35 @@ function VisualizerPromo({ eyebrow }: { eyebrow: string }) {
 /** Drag (or use arrow keys) to compare the Third Eye View 3D drawing with the finished project. */
 function CompareSlider({ before, after, beforeLabel, afterLabel, label }: { before: { image: string; imageAlt: string }; after: { image: string; imageAlt: string }; beforeLabel: string; afterLabel: string; label: string }) {
   const [split, setSplit] = useState(50);
-  return <div className="te-compare" style={{ "--split": `${split}%` } as React.CSSProperties}>
+  const frame = useRef<HTMLDivElement>(null);
+  const touched = useRef(false);
+  // Hint that the slider moves: one slow sweep (50 → 30 → 70 → 50) the first time it is seen.
+  useEffect(() => {
+    const element = frame.current;
+    if (!element || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      const start = performance.now() + 500, duration = 2200;
+      const step = (now: number) => {
+        if (touched.current) return;
+        const t = Math.max(0, Math.min(1, (now - start) / duration));
+        setSplit(50 - 20 * Math.sin(t * Math.PI * 2) * (1 - t * .15));
+        if (t < 1) raf = requestAnimationFrame(step); else setSplit(50);
+      };
+      raf = requestAnimationFrame(step);
+    }, { threshold: .5 });
+    observer.observe(element);
+    return () => { observer.disconnect(); cancelAnimationFrame(raf); };
+  }, []);
+  return <div ref={frame} className="te-compare" onPointerDown={() => { touched.current = true; }} style={{ "--split": `${split}%` } as React.CSSProperties}>
     <img src={after.image} alt={after.imageAlt} />
     <img className="te-compare-before" src={before.image} alt={before.imageAlt} />
     <span className="te-compare-tag te-compare-tag-before">{beforeLabel}</span>
     <span className="te-compare-tag te-compare-tag-after">{afterLabel}</span>
     <span className="te-compare-handle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6" /></svg></span>
-    <input type="range" min={0} max={100} value={split} aria-label={label} onChange={e => setSplit(Number(e.target.value))} />
+    <input type="range" min={0} max={100} value={Math.round(split)} aria-label={label} onKeyDown={() => { touched.current = true; }} onChange={e => { touched.current = true; setSplit(Number(e.target.value)); }} />
   </div>;
 }
 function Visualiser() {

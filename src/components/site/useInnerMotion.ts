@@ -13,6 +13,12 @@ const landmarks = [
   ".all-resources .resource-card",
   ".audience-hero > img",
   ".contact-offices > img",
+  // Visualizer and Third Eye View pages
+  ".viz-stage-band .nv",
+  ".viz-third-eye-copy",
+  ".viz-third-eye-media > *",
+  ".te-steps li",
+  ".te-request-form",
 ].join(", ");
 
 export function useInnerMotion(route: string, content: SiteContent) {

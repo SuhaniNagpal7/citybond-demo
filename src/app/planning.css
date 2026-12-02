@@ -136,3 +136,51 @@
 @media (max-width: 600px) {
   .te-visualizer-media figcaption { left: 8px; bottom: 8px; padding: 4px 8px; font-size: 10px; letter-spacing: .04em; white-space: nowrap; }
 }
+
+/* Page entrance: hero copy rises in, steps follow one by one; scroll reveals come from useInnerMotion */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes page-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes page-fade-scale { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+  .viz-hero-copy > *, .te-hero-copy > * { animation: page-rise .7s cubic-bezier(.22, 1, .36, 1) both; }
+  .viz-hero-copy > :nth-child(2), .te-hero-copy > :nth-child(2) { animation-delay: .08s; }
+  .viz-hero-copy > :nth-child(3), .te-hero-copy > :nth-child(3) { animation-delay: .16s; }
+  .viz-hero-copy > :nth-child(4), .te-hero-copy > :nth-child(4) { animation-delay: .24s; }
+  .viz-hero-copy > :nth-child(n+5), .te-hero-copy > :nth-child(n+5) { animation-delay: .32s; }
+  .viz-how { animation: page-fade-scale .8s .15s cubic-bezier(.22, 1, .36, 1) both; }
+  .viz-how li:not(.viz-how-title) { animation: page-rise .6s cubic-bezier(.22, 1, .36, 1) both; }
+  .viz-how li:nth-child(2) { animation-delay: .35s; }
+  .viz-how li:nth-child(3) { animation-delay: .47s; }
+  .viz-how li:nth-child(4) { animation-delay: .59s; }
+  .te-hero .te-compare { animation: page-fade-scale .9s .2s cubic-bezier(.22, 1, .36, 1) both; }
+  .viz-facts li { transition: transform .25s, border-color .25s; }
+  .viz-facts li:hover { transform: translateY(-2px); border-color: var(--brand-lavender); }
+  .viz-third-eye-media img, .te-finish-grid > div { transition: transform .5s cubic-bezier(.22, 1, .36, 1), box-shadow .5s; }
+  .viz-third-eye:hover .viz-third-eye-media > :first-child img, .viz-third-eye:hover .viz-third-eye-media > img:first-child { transform: translateY(-4px) rotate(-.6deg); }
+  .viz-third-eye:hover .viz-third-eye-media > :last-child img, .viz-third-eye:hover .viz-third-eye-media > img:last-child, .viz-third-eye:hover .te-finish-grid > div { transform: translateY(-4px) rotate(.6deg); }
+  .te-steps li > span { transition: transform .3s cubic-bezier(.22, 1, .36, 1); display: inline-block; }
+  .te-steps li:hover > span { transform: translateX(4px); }
+  .te-compare-handle { transition: transform .25s; }
+  .te-compare:hover .te-compare-handle { transform: scale(1.08); }
+}
+
+/* Buttons on the Visualizer and Third Eye View pages: solid navy for the main action, navy outline for secondary */
+.site-shell :is(.visualizer-page, .third-eye-page) .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 48px; padding: 12px 22px; border: 1.5px solid var(--brand-navy); border-radius: 10px;
+  background: var(--brand-navy); color: #fff;
+  font-size: 15px; font-weight: 500; letter-spacing: .01em; line-height: 1;
+  box-shadow: 0 10px 22px -14px rgb(32 30 87 / .7);
+  transition: background .25s, color .25s, border-color .25s, box-shadow .25s, transform .25s;
+}
+.site-shell :is(.visualizer-page, .third-eye-page) .button > span { font-size: 17px; line-height: 1; transition: transform .25s; }
+.site-shell :is(.visualizer-page, .third-eye-page) .button:hover:not(:disabled) { background: #2d2a75; border-color: #2d2a75; color: #fff; transform: translateY(-1px); box-shadow: 0 14px 26px -14px rgb(32 30 87 / .8); }
+.site-shell :is(.visualizer-page, .third-eye-page) .button:hover:not(:disabled) > span { transform: translate(2px, -2px); }
+.site-shell :is(.visualizer-page, .third-eye-page) .button:focus-visible { outline: 3px solid var(--brand-lavender); outline-offset: 3px; }
+/* Secondary: the cross-link cards */
+.site-shell :is(.visualizer-page, .third-eye-page) .viz-third-eye .button { background: transparent; color: var(--brand-navy); box-shadow: none; }
+.site-shell :is(.visualizer-page, .third-eye-page) .viz-third-eye .button:hover { background: var(--brand-navy); border-color: var(--brand-navy); color: #fff; box-shadow: 0 10px 22px -14px rgb(32 30 87 / .7); }
+/* The request form's submit matches the main action */
+.site-shell .third-eye-page .enquiry-surface .button { min-width: 0; border-radius: 10px; }
+@media (max-width: 600px) {
+  .site-shell :is(.visualizer-page, .third-eye-page) .button { width: 100%; }
+}
