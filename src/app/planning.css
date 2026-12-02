@@ -63,3 +63,42 @@
   .third-eye-steps li > span { width: 44px; height: 44px; font-size: 14px; }
   .visualizer-promo { flex-direction: column; align-items: flex-start; padding: 28px 22px; margin-bottom: 48px; }
 }
+
+/* Visualizer page: hero with how-it-works, the tool on a lavender band, tips and a Third Eye View pointer */
+.visualizer-page .viz-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 56px; align-items: end; padding-block: 48px 40px; }
+.visualizer-page .viz-hero h1 { font-size: clamp(44px, 5.4vw, 80px); line-height: .95; margin: 10px 0 18px; }
+.site-shell .visualizer-page .viz-hero-description { max-width: 46ch; font-size: 18px; line-height: 1.65; color: var(--muted); margin: 0; }
+.viz-facts { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 24px 0 0; }
+.viz-facts li { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 14px; color: var(--ink); }
+.viz-facts li::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--brand-red); vertical-align: middle; }
+.viz-how { list-style: none; margin: 0; padding: 26px 28px; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: 0 18px 40px -30px rgb(32 30 87 / .35); display: grid; gap: 18px; }
+.viz-how-title { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--brand-muted); }
+.viz-how li:not(.viz-how-title) { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+.viz-how li > span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--brand-navy); color: #fff; font-size: 14px; font-weight: 600; }
+.viz-how strong { display: block; font-size: 17px; color: var(--ink); margin: 2px 0 3px; }
+.site-shell .viz-how p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.viz-stage-band { background: linear-gradient(180deg, #f3f2f9, #ecebf6); border-block: 1px solid var(--line); padding-block: 40px 48px; }
+.viz-tips { padding-block: 64px 32px; }
+.viz-tips h2 { font-family: var(--font-sans); font-size: 28px; font-weight: 500; margin: 0 0 24px; color: var(--ink); }
+.viz-tips > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.viz-tips article { padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+.viz-tips svg { width: 34px; height: 34px; fill: none; stroke: var(--brand-red); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.viz-tips h3 { font-family: var(--font-sans); font-size: 19px; font-weight: 500; margin: 14px 0 6px; color: var(--ink); }
+.site-shell .viz-tips p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.visualizer-page .viz-third-eye { margin-top: 24px; }
+@media (max-width: 900px) {
+  .visualizer-page .viz-hero { grid-template-columns: 1fr; gap: 28px; padding-block: 32px 28px; }
+  .viz-how { padding: 20px; }
+  .viz-stage-band { padding-block: 24px 28px; }
+  .viz-tips { padding-block: 44px 20px; }
+  .viz-tips > div { grid-template-columns: 1fr; gap: 12px; }
+  .viz-tips article { padding: 20px; }
+}
+@media (max-width: 600px) {
+  .site-shell .viz-how p { display: none; }
+  .viz-how { gap: 10px; padding: 16px 18px; }
+  .viz-how li:not(.viz-how-title) { grid-template-columns: 34px 1fr; align-items: center; gap: 12px; }
+  .viz-how li > span { width: 34px; height: 34px; font-size: 12px; }
+  .viz-how strong { font-size: 16px; margin: 0; }
+  .visualizer-page .viz-hero-description { font-size: 16px; }
+}

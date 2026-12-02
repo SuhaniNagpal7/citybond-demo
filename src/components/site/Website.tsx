@@ -1907,12 +1907,45 @@ export function Website({
     </JourneyRoleContext.Provider>
   );
 }
+const TIP_ICONS = [
+  <svg key="frame" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11V4h7M21 4h7v7M28 21v7h-7M11 28H4v-7" /><path d="M10 23V13l6-4 6 4v10z" /></svg>,
+  <svg key="sun" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="5" /><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8" /></svg>,
+  <svg key="straight" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="8" width="18" height="18" /><path d="M7 14h18M7 20h18M13 8v18M19 8v18M16 2v3" /></svg>,
+];
 function VisualizerPage({ page }: { page: ContentPage }) {
   const c = useContent();
+  const u = c.ui;
+  const steps = [1, 2, 3].map(n => ({ title: u[`visualizerPageStep${n}`], text: u[`visualizerPageStep${n}Text`] }));
+  const tips = [1, 2, 3].map(n => ({ title: u[`visualizerTip${n}`], text: u[`visualizerTip${n}Text`] }));
   return (
-    <div className="planning-page visualiser-page">
-      <Intro page={page} />
-      <WallVisualizer content={c} heading={false} />
+    <div className="visualizer-page">
+      <section className="wrap viz-hero">
+        <div className="viz-hero-copy">
+          <p className="eyebrow">{page.eyebrow}</p>
+          <h1>{page.title}</h1>
+          <p className="viz-hero-description">{page.description}</p>
+          <ul className="viz-facts">{[u.visualizerFact1, u.visualizerFact2, u.visualizerFact3].filter(Boolean).map(fact => <li key={fact}>{fact}</li>)}</ul>
+        </div>
+        <ol className="viz-how" aria-label={u.visualizerHowTitle}>
+          <li className="viz-how-title" aria-hidden="true">{u.visualizerHowTitle}</li>
+          {steps.map((step, i) => <li key={i}><span>{String(i + 1).padStart(2, "0")}</span><div><strong>{step.title}</strong><p>{step.text}</p></div></li>)}
+        </ol>
+      </section>
+      <section className="viz-stage-band" aria-label={u.visualizerEyebrow}>
+        <div className="wrap"><WallVisualizer content={c} heading={false} /></div>
+      </section>
+      <section className="wrap viz-tips">
+        <h2>{u.visualizerTipsTitle}</h2>
+        <div>{tips.map((tip, i) => <article key={i}>{TIP_ICONS[i]}<h3>{tip.title}</h3><p>{tip.text}</p></article>)}</div>
+      </section>
+      <aside className="wrap visualizer-promo viz-third-eye">
+        <div>
+          <p className="eyebrow">{u.visualizerThirdEyeEyebrow}</p>
+          <h2>{u.visualizerThirdEyeTitle}</h2>
+          <p>{u.visualizerThirdEyeText}</p>
+        </div>
+        <Button href="/third-eye-view">{u.visualizerThirdEyeCta}</Button>
+      </aside>
     </div>
   );
 }
