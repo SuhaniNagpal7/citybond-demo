@@ -1250,6 +1250,11 @@ const projectGroup = (category: string) => {
   const key = category.trim().toLowerCase();
   return key === "interiors" ? "interior design" : key;
 };
+/** "City · Category", leaving out a location that only repeats the category (some brand projects have no city). */
+const projectMeta = (p: { location: string; category: string }) => {
+  const group = capitalise(projectGroup(p.category));
+  return [p.location.trim().toLowerCase() === group.toLowerCase() ? "" : p.location, group].filter(Boolean).join(" · ");
+};
 function Projects() {
   const c = useContent();
   const u = c.ui;
@@ -1293,7 +1298,7 @@ function Projects() {
             </span>
             <span className="projects-card-text">
               <strong>{p.name}</strong>
-              <small>{[p.location, capitalise(projectGroup(p.category))].filter(Boolean).join(" · ")}</small>
+              <small>{projectMeta(p)}</small>
             </span>
           </Link>)}
         </div>
@@ -1308,40 +1313,56 @@ function Projects() {
 }
 function ProjectDetail({ p }: { p: SiteContent["projects"][number] }) {
   const c = useContent();
+  const u = c.ui;
+  const group = projectGroup(p.category);
+  // Finish codes are listed in the supplied notes ("…list these finishes: CT-01 Bright Silver CT-213 Royal Teak").
+  const finishText = p.description.match(/finishes:\s*(.+?)\.?$/i)?.[1] || "";
+  const finishes = finishText.split(/\s+(?=[A-Za-z]{2,3}-\d)/).map(f => f.trim()).filter(Boolean);
+  // Internal notes about what was supplied aren't shown to visitors.
+  const description = finishes.length || /\bsupplied\b/i.test(p.description) ? "" : p.description;
+  const used = p.products.map(id => c.products.find(product => product.slug === id)).filter((product): product is Product => !!product);
+  const related = [...c.projects.filter(o => o.slug !== p.slug && projectGroup(o.category) === group), ...c.projects.filter(o => o.slug !== p.slug && projectGroup(o.category) !== group)].slice(0, 3);
+  const facts = [
+    { label: u.projectLocation, value: p.location.trim().toLowerCase() === group ? "" : p.location },
+    { label: u.projectCategory, value: capitalise(group) },
+    { label: u.projectCollection, value: used.map(product => product.name).join(", ") },
+  ].filter(f => f.value);
   return (
-    <>
-      <Intro
-        page={{
-          ...c.pages.find((p) => p.slug === "projects")!,
-          eyebrow: `${p.category} / ${p.location}`,
-          title: p.name,
-          accent: "",
-          description: p.description,
-        }}
-        compact
-      />
-      <div className="wide-photo wrap">
-        <Photo src={p.image} alt={p.imageAlt} eager />
-      </div>
-      <section className="wrap section">
-        <SectionHead title={p.products.length ? c.ui.productsUsed : c.ui.technical} description={p.products.length ? undefined : c.ui.projectSpec} />
-        {p.products.length > 0 ? (
-          <div className="product-grid">
-            {p.products.map((id) => (
-              <ProductCard
-                key={id}
-                p={c.products.find((p) => p.slug === id)!}
-              />
-            ))}
-          </div>
-        ) : (
-          <Button href={`/contact?project=${encodeURIComponent(p.slug)}`}>
-            {c.ui.requestSpec}
-          </Button>
-        )}
+    <div className="project-page">
+      <section className="wrap project-hero">
+        <p className="eyebrow"><Link href="/projects">{c.pages.find(x => x.slug === "projects")?.title}</Link> / {capitalise(group)}</p>
+        <h1>{p.name}</h1>
+        {description && <p className="project-lead">{description}</p>}
+        <dl className="project-facts">{facts.map(f => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
       </section>
-      <ProjectSection />
-    </>
+      <div className="wrap project-photo"><Photo src={p.image} alt={p.imageAlt} eager /></div>
+      <section className="wrap project-specs">
+        <div>
+          <h2>{finishes.length ? u.projectFinishes : u.projectAsk}</h2>
+          {finishes.length > 0 ? <ul className="project-finishes">{finishes.map(f => { const [code, ...name] = f.split(/\s+/); return <li key={f}><span>{code.toUpperCase()}</span>{name.join(" ")}</li>; })}</ul>
+            : <p>{u.projectSpec}</p>}
+        </div>
+        <div className="project-cta">
+          <p>{u.projectCta}</p>
+          <Link className="company-leader-more" href={`/contact?project=${encodeURIComponent(p.slug)}`}>{u.requestSpec}<span className="card-arrow"><CardArrow /></span></Link>
+        </div>
+      </section>
+      {used.length > 0 && <section className="wrap project-products">
+        <h2>{u.productsUsed}</h2>
+        <div className="project-product-list">{used.map(product => <Link className="project-product" href={`/products/${product.slug}`} key={product.slug}>
+          <img src={product.image} alt="" loading="lazy" />
+          <span><strong>{product.name}</strong><small>{product.collection}</small></span>
+          <span className="card-arrow"><CardArrow /></span>
+        </Link>)}</div>
+      </section>}
+      {related.length > 0 && <section className="wrap project-related">
+        <div className="project-related-head"><h2>{u.projectMore}</h2><Link className="project-all" href="/projects">{u.projectAll}<span aria-hidden="true">→</span></Link></div>
+        <div className="projects-grid">{related.map(o => <Link className="projects-card" href={`/projects/${o.slug}`} key={o.slug}>
+          <span className="projects-card-photo"><img src={o.image} alt={o.imageAlt} loading="lazy" /><span className="card-arrow"><CardArrow /></span></span>
+          <span className="projects-card-text"><strong>{o.name}</strong><small>{projectMeta(o)}</small></span>
+        </Link>)}</div>
+      </section>}
+    </div>
   );
 }
 function Resources() {
