@@ -12,6 +12,7 @@ import "./products.css";
 import "./product-detail.css";
 import "./planning.css";
 import "./company.css";
+import "./about.css";
 import "./resources.css";
 import "./network.css";
 import "./city.css";

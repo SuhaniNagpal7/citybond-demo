@@ -148,6 +148,36 @@
       "width": 2200,
       "height": 1407,
       "bytes": 467810
+    },
+    {
+      "id": "red-balcony-facade",
+      "path": "/stock/red-balcony-facade.webp",
+      "source": "https://unsplash.com/photos/modern-building-facade-with-red-accents-and-balconies-N3LgqdYPS10",
+      "download": "https://images.unsplash.com/photo-1759722881627-d3e878076cfb?auto=format&fit=max&w=1800&q=86",
+      "photographer": "Dmytro Yarish",
+      "description": "Modern building facade with grey balconies and bold red vertical accents.",
+      "alt": "Modern building facade with grey balconies and bold red vertical strips",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "usage": "Temporary inspirational stock photography. Not a CityBond project, factory, or product installation.",
+      "width": 1600,
+      "height": 2133,
+      "bytes": 306556
+    },
+    {
+      "id": "gold-trophy",
+      "path": "/stock/gold-trophy.webp",
+      "source": "https://unsplash.com/photos/yellow-and-white-trophy-_XTY6lD8jgM",
+      "download": "https://images.unsplash.com/photo-1578269174936-2709b6aeb913?auto=format&fit=max&w=1800&q=86",
+      "photographer": "Giorgio Trovato",
+      "description": "A gold trophy cup on a black base against a soft grey background.",
+      "alt": "A gold trophy on a soft grey background",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "usage": "Temporary stock photography for the Awards page hero. Not a CityBond award.",
+      "width": 1800,
+      "height": 1200,
+      "bytes": 47972
     }
   ]
 }

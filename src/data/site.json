@@ -1810,7 +1810,7 @@
           "layout": "captioned",
           "images": [
             {
-              "image": "/assets/images/awards/Make%20In%20India%20Icon%20Award-1b.webp",
+              "image": "/assets/images/awards/Make%20In%20India%20Icon%20Award-1b-trim.webp",
               "imageAlt": "CityBond receiving the Make in India Icons Award 2023"
             }
           ]
@@ -1821,7 +1821,7 @@
           "layout": "captioned",
           "images": [
             {
-              "image": "/assets/images/awards/Make%20In%20India%20Icon%20Award-2b.webp",
+              "image": "/assets/images/awards/Make%20In%20India%20Icon%20Award-2b-trim.webp",
               "imageAlt": "CityBond receiving the Make in India Icons Award 2023"
             }
           ]
@@ -1832,7 +1832,7 @@
           "layout": "captioned",
           "images": [
             {
-              "image": "/assets/images/awards/Make%20In%20India%20Icon%20Award-1-lion.webp",
+              "image": "/assets/images/awards/Make%20In%20India%20Icon%20Award-1-lion-trim.webp",
               "imageAlt": "CityBond receiving the Make in India Icons Award 2023"
             }
           ]
@@ -1843,7 +1843,7 @@
           "layout": "captioned",
           "images": [
             {
-              "image": "/assets/images/awards/Award-citybond-2b.webp",
+              "image": "/assets/images/awards/Award-citybond-2b-trim.webp",
               "imageAlt": "CityBond receiving the I am Overbooked Award"
             }
           ]
@@ -1854,7 +1854,7 @@
           "layout": "captioned",
           "images": [
             {
-              "image": "/assets/images/awards/Award-citybond-5b.webp",
+              "image": "/assets/images/awards/Award-citybond-5b-trim.webp",
               "imageAlt": "CityBond at Launch Event PANTOMATH SABRIMALA AIF Delhi, 19th February 2018"
             }
           ]
@@ -1865,7 +1865,7 @@
           "layout": "captioned",
           "images": [
             {
-              "image": "/assets/images/awards/Award-citybond-3b.webp",
+              "image": "/assets/images/awards/Award-citybond-3b-trim.webp",
               "imageAlt": "CityBond at ADF Aluminium expo 2018"
             }
           ]
@@ -1876,7 +1876,7 @@
           "layout": "captioned",
           "images": [
             {
-              "image": "/assets/images/awards/Award-citybond-1b.webp",
+              "image": "/assets/images/awards/Award-citybond-1b-trim.webp",
               "imageAlt": "CityBond receiving the India's Brand and Leading Awards 2018"
             }
           ]
@@ -1887,7 +1887,7 @@
           "layout": "captioned",
           "images": [
             {
-              "image": "/assets/images/awards/Brand%20Leadership%20Award.webp",
+              "image": "/assets/images/awards/Brand%20Leadership%20Award-trim.webp",
               "imageAlt": "CityBond receiving the INDIA'S BRAND AND LEADING AWARDS 2018"
             }
           ]
@@ -1898,7 +1898,7 @@
           "layout": "captioned",
           "images": [
             {
-              "image": "/assets/images/awards/Award-citybond-4b.webp",
+              "image": "/assets/images/awards/Award-citybond-4b-trim.webp",
               "imageAlt": "CityBond at archex the architectural expo 2022"
             }
           ]
@@ -9531,7 +9531,7 @@
           "id": "original-0011",
           "type": "paragraph",
           "level": 2,
-          "text": "Long-term Savings on Maintenance and Requires Minimal Upkeep: We follow an inline process check at every stage of the manufacturing process to ensure that every sheet produced meets the requirements as prescribed and this process is followed at every stage of production till the final product is ready.",
+          "text": "Inline process check: We follow an inline process check at every stage of the manufacturing process to ensure that every sheet produced meets the requirements as prescribed and this process is followed at every stage of production till the final product is ready.",
           "ordered": false,
           "items": [],
           "rows": [],
@@ -9542,7 +9542,7 @@
           "id": "original-0012",
           "type": "paragraph",
           "level": 2,
-          "text": "Available in a Range of Colors & Finishes with Sleek & Modern Designs: Before being dispatched from our Warehouse, a detailed visual inspection is done by our expert QA team to check product tolerances and any other kind of manufacturing defect.",
+          "text": "Final inspection before dispatch: Before being dispatched from our Warehouse, a detailed visual inspection is done by our expert QA team to check product tolerances and any other kind of manufacturing defect.",
           "ordered": false,
           "items": [],
           "rows": [],
@@ -27631,6 +27631,39 @@
     "cityStoryLess": "Show less",
     "legalKeyPoint": "Key point",
     "resourcesCrumb": "Resources",
+    "aboutHeroImage": "/stock/red-balcony-facade.webp",
+    "aboutHeroImageAlt": "Modern building facade with grey balconies and bold red vertical strips",
+    "aboutGuideEyebrow": "Free buying guide",
+    "aboutGuideCoverLabel": "Buying guide",
+    "aboutGuideAuthorImage": "/citybond/mohit-mittal.webp",
+    "aboutGuideCta": "Get the guide",
+    "aboutGuideCtaHref": "/contact",
+    "aboutGuideSecondary": "Download the catalogue",
+    "awardsIntro": "Recognised for quality, design and brand leadership, from national expos to the Make in India Icons Award.",
+    "awardsDescription": "Since 2018, CityBond has been honoured at national expos and industry awards, from the ADF Aluminium Expo and Archex to India's Brand and Leading Awards. Each one reflects the work of our team and the trust of the architects, builders and dealers who choose our panels.",
+    "clienteleBrandsNote": "From banks and oil companies to retail chains and global brands, leading names trust CityBond panels for their signage and storefronts.",
+    "infraLabPhoto1": "/assets/images/about/infra/lab-test-1.webp",
+    "infraLabPhoto2": "/assets/images/about/infra/lab-test-2.webp",
+    "infraLabPhoto3": "/assets/images/about/infra/lab-test-3.webp",
+    "infraLabPhoto4": "/assets/images/about/infra/lab-test-4.webp",
+    "infraLabPhoto5": "/assets/images/about/infra/lab-test-5.webp",
+    "infraLabPhoto6": "/assets/images/about/infra/lab-test-6.webp",
+    "infraStat1Value": "36M sq ft",
+    "infraStat1Label": "panels a year",
+    "infraStat2Value": "1,00,000 sq ft",
+    "infraStat2Label": "produced every day",
+    "infraStat3Value": "31+",
+    "infraStat3Label": "in-house lab tests",
+    "infraStat4Value": "ISO 9001:2015",
+    "infraStat4Label": "certified facility",
+    "aboutStat1Value": "38,729+",
+    "aboutStat1Label": "projects delivered",
+    "aboutStat2Value": "37+",
+    "aboutStat2Label": "cities across India",
+    "aboutStat3Value": "3 crore+",
+    "aboutStat3Label": "sq ft of panels a year",
+    "aboutStat4Value": "31+",
+    "aboutStat4Label": "in-house quality tests",
     "articleHelpEyebrow": "Planning a project?",
     "articleHelpTitle": "Need help choosing?",
     "articleHelpText": "Our team can suggest the right panel, finish and thickness for your building.",
@@ -36807,8 +36840,8 @@
       "title": "Awards and Recognition",
       "accent": "",
       "description": "Awards and Recognition",
-      "image": "/assets/images/awards/Make%20In%20India%20Icon%20Award-1b.webp",
-      "imageAlt": "",
+      "image": "/stock/gold-trophy.webp",
+      "imageAlt": "A gold trophy on a soft grey background",
       "body": [],
       "blocks": [
         {

@@ -45,6 +45,9 @@ export function TabIndicator({ watch, memory }: { watch: unknown; memory?: strin
       el.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop + active.offsetHeight - el.offsetHeight}px)`;
       if (memory) tabSpots.set(memory, { transform: el.style.transform, width: el.style.width });
     };
+    // A tab row that scrolls sideways (phones) starts with the current tab in view.
+    const current = tabs.querySelector<HTMLElement>('[aria-current="page"], [aria-pressed="true"]');
+    if (current && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = Math.max(0, current.offsetLeft - 16);
     // Tabs that are links to other pages remount: start from where the line was, then slide to the new tab.
     const before = memory ? tabSpots.get(memory) : undefined;
     let ready = 0;

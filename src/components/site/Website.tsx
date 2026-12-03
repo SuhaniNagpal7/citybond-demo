@@ -4,6 +4,7 @@ import Link, { usePageScroll } from "./SiteLink";
 import { storyProgress } from "@/lib/navigation";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -1443,6 +1444,15 @@ function ClampedText({ paras, limit }: { paras: string[]; limit: number }) {
       : <p>{full.slice(0, full.lastIndexOf(" ", limit)).replace(/[\s,;:.]+$/, "")}…{toggle(c.ui.cityStoryMore)}</p>}
   </div>;
 }
+/** An award photo that shares its row with the others at one height: it grows in proportion to its shape
+ *  (read once the image has loaded), up to the row's full height. */
+function AwardPhoto({ src, alt }: { src: string; alt: string }) {
+  const [ratio, setRatio] = useState(1);
+  const img = useRef<HTMLImageElement>(null);
+  const measure = useCallback(() => { const el = img.current; if (el?.naturalWidth) setRatio(el.naturalWidth / el.naturalHeight); }, []);
+  useEffect(() => { if (img.current?.complete) measure(); }, [measure]);
+  return <figure style={{ "--ratio": ratio } as CSSProperties}><img ref={img} src={src} alt={alt} loading="lazy" onLoad={measure} /></figure>;
+}
 /** Catalogue page copy: the opening section beside its heading, a strip of facts, then each section as a
  *  compact numbered card. Every section shows about four lines with Read more. */
 function CatalogueSections({ blocks }: { blocks: OriginalPage["blocks"] }) {
@@ -1817,6 +1827,293 @@ function AwardsList() {
     <OriginalBlocks blocks={original.blocks.filter(block => block.type !== "paragraph")} title={original.title} />
   </div>;
 }
+/** Vision / Mission card: icon, label and the full statement. */
+function StatementCard({ label, text, icon }: { label: string; text: string; icon: ReactNode }) {
+  return <article className="about-statement">
+    <span className="about-statement-icon" aria-hidden="true"><svg viewBox="0 0 24 24">{icon}</svg></span>
+    <h2>{label}</h2>
+    <p className="about-statement-text">{text}</p>
+  </article>;
+}
+/** The buying-guide book: pages behind a hinged cover, which opens a little when the book is hovered. */
+function GuideBook({ children }: { children: ReactNode }) {
+  return <div className="about-guide-cover" aria-hidden="true">
+    <div className="about-guide-volume">
+      <div className="about-guide-pages" />
+      <div className="about-guide-book">{children}</div>
+    </div>
+    <div className="about-guide-shadow" />
+  </div>;
+}
+/** The five "About CityBond" pages share one template: title and intro beside a photo, then each page's own
+ *  content laid out for what it is (timeline, values, labs, awards, clients). */
+const ABOUT_PAGES = ["about", "about/vision-mission", "about/infrastructure", "awards", "about/clientele"];
+const capitalise = (text: string) => text === text.toUpperCase() ? text.toLowerCase().replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toUpperCase()).replace(/'S\b/g, "'s") : text.charAt(0).toUpperCase() + text.slice(1);
+function AboutPage({ page }: { page: ContentPage }) {
+  const c = useContent();
+  const u = c.ui;
+  const original = useOriginalPage();
+  const all = original?.blocks || [];
+  // The old site's sidebar ("Buying Options", "Talk to Our ACP Expert", "Request a Callback") ends each page.
+  const stop = all.findIndex(b => b.text === "Buying Options" || b.text === "Load More" || (b.type === "heading" && /^(talk to our acp expert|request a call)/i.test(b.text)));
+  const blocks = stop >= 0 ? all.slice(0, stop) : all;
+  const media = (id: string) => original?.media.find(m => m.at === id)?.images || [];
+  const slug = page.slug;
+  const heading = original?.title || page.title;
+  const intro = [original?.description, page.description, slug === "awards" ? u.awardsIntro : undefined].find(text => text && text.trim().toLowerCase() !== heading.trim().toLowerCase());
+  const sectionsFrom = (list: typeof blocks) => list.reduce<{ heading?: (typeof blocks)[number]; blocks: typeof blocks }[]>((groups, block) => {
+    if (block.type === "heading") groups.push({ heading: block, blocks: [] });
+    else if (!groups.length) groups.push({ blocks: [block] });
+    else groups[groups.length - 1].blocks.push(block);
+    return groups;
+  }, []);
+  // About: the opening paragraph sits under the intro at the top, beside the photo.
+  const heroLead = slug === "about" || slug === "about/infrastructure" || slug === "about/clientele" ? (blocks[0]?.type === "paragraph" ? blocks[0] : undefined) : undefined;
+  // Vision: "As a customer-focused company, CityBond's steadfast mission is to create customers for life." leads the page.
+  const visionLead = slug === "about/vision-mission" ? blocks.find(b => /customers for life/i.test(b.text))?.text : undefined;
+  // …followed by the paragraph on the six core values, as the description under it (like About's opening paragraph).
+  const visionDescription = slug === "about/vision-mission" ? blocks.find(b => /core values/i.test(b.text))?.text : undefined;
+  let body: ReactNode = null;
+  if (slug === "about") {
+    const isYear = (text: string) => /^\d{4}(?:\s*[-–]\s*\d{4})?$/.test(text.trim());
+    const groups = sectionsFrom(blocks);
+    const journeyTitle = groups.find(g => g.heading && !isYear(g.heading.text) && groups[groups.indexOf(g) + 1]?.heading && isYear(groups[groups.indexOf(g) + 1].heading!.text));
+    // Sections after the journey ("CityBond, Today", the buying guide): main headings that aren't a year or its title.
+    const rest = groups.filter(g => g.heading && !isYear(g.heading.text) && g !== journeyTitle && g.heading.level <= 3);
+    // Each year's heading is followed by its title (a smaller heading), which sectionsFrom splits off: join them back.
+    const milestones = groups.reduce<{ year: string; title?: string; text: string[]; photo?: { image: string; imageAlt: string } }[]>((list, g) => {
+      if (g.heading && isYear(g.heading.text)) list.push({ year: g.heading.text, text: [] });
+      else if (list.length && g.heading && g.heading.level >= 4 && !list[list.length - 1].title) list[list.length - 1].title = g.heading.text;
+      else return list;
+      const item = list[list.length - 1];
+      for (const b of g.blocks) { item.text.push(b.text.replace(/^\d{4}\s+/, "")); item.photo ||= media(b.id)[0]; }
+      return list;
+    }, []);
+    // The page photo (Sh. DV Mittal) belongs with 1981, where his story starts, not at the top of the page.
+    if (page.image && milestones[0] && !milestones[0].photo) milestones[0].photo = { image: page.image, imageAlt: page.imageAlt };
+    const stats = [1, 2, 3, 4].map(n => ({ value: u[`aboutStat${n}Value`], label: u[`aboutStat${n}Label`] })).filter(s => s.value && s.label);
+    body = <>
+      {stats.length > 0 && <dl className="wrap about-stats">{stats.map(s => <div key={s.label}><dt>{s.value}</dt><dd>{s.label}</dd></div>)}</dl>}
+      {milestones.length > 0 && <section className="wrap about-journey">
+        {journeyTitle?.heading && <h2>{capitalise(journeyTitle.heading.text)}</h2>}
+        <ol className="company-timeline">{milestones.map(m => <li key={m.year} className={m.photo ? "has-photo" : undefined}>
+          <div className="company-timeline-year">{m.year}</div>
+          <div className="company-timeline-copy">
+            <div>{m.title && <h3>{m.title}</h3>}{m.text.map((t, i) => <p key={i}>{t}</p>)}</div>
+            {m.photo && <Photo src={m.photo.image} alt={m.photo.imageAlt} />}
+          </div>
+        </li>)}</ol>
+      </section>}
+      {rest.map(g => {
+        const photo = g.blocks.flatMap(b => media(b.id))[0];
+        const byline = g.blocks.find(b => /^written by/i.test(b.text));
+        if (byline) {
+          // "Written by India's Leading Exterior Cladding Expert – Mohit Mittal": the guide as a book cover beside
+          // its summary, with the author named (and pictured, if there's a photo) and a way to ask for it.
+          const [credit, author] = byline.text.replace(/^written by\s*/i, "").split(/\s+[–—-]\s+/);
+          const authorPhoto = author && u.aboutGuideAuthorImage;
+          const paras = g.blocks.filter(b => b !== byline);
+          return <section className="wrap about-guide" key={g.heading!.id}>
+            <GuideBook>
+              <img src={c.site.footerLogo || c.site.logo} alt="" />
+              <span>{u.aboutGuideCoverLabel}</span>
+              <strong>{g.heading!.text}</strong>
+              {author && <em>{author}</em>}
+            </GuideBook>
+            <div className="about-guide-copy">
+              <p className="eyebrow">{u.aboutGuideEyebrow}</p>
+              <h2>{g.heading!.text}</h2>
+              {author && <div className="about-guide-author">
+                {authorPhoto ? <img src={authorPhoto} alt="" /> : <span aria-hidden="true">{author.split(" ").map(w => w[0]).join("").slice(0, 2)}</span>}
+                <div><strong>{author}</strong><small>{credit}</small></div>
+              </div>}
+              {paras.map((b, i) => <p key={b.id} className={i === 0 ? "about-guide-lead" : undefined}>{b.text}</p>)}
+              <div className="about-guide-actions">
+                <Link className="about-guide-primary" href={u.aboutGuideCtaHref || "/contact"}>{u.aboutGuideCta}<Arrow /></Link>
+                <Link className="about-guide-secondary" href="/catalogue-download">{u.aboutGuideSecondary}</Link>
+              </div>
+            </div>
+          </section>;
+        }
+        return <section className="wrap about-today" key={g.heading!.id}>
+          <div>
+            <h2>{g.heading!.text}</h2>
+            <ul className="about-ticks">{g.blocks.map(b => <li key={b.id}>{b.text}</li>)}</ul>
+          </div>
+          {photo && <Photo src={photo.image} alt={photo.imageAlt} />}
+        </section>;
+      })}
+    </>;
+  } else if (slug === "about/vision-mission") {
+    const groups = sectionsFrom(blocks);
+    const statements = groups.filter(g => g.heading && /vision|mission/i.test(g.heading.text) && !/value/i.test(g.heading.text));
+    const valuesGroup = groups.find(g => g.heading && /value/i.test(g.heading.text));
+    const parsed = (valuesGroup?.blocks || []).map(b => b.text.match(/^([^:–]{2,40}):\s*(.+?)\s*[–-]\s*(.+)$/));
+    const values = parsed.flatMap(m => m ? [{ name: m[1].trim(), tagline: m[2].trim(), text: m[3].trim() }] : []);
+    // Both intro lines now sit at the top of the page, so the values start straight after their heading.
+    const valuesIntro: typeof blocks = [];
+    const valueIcon: Record<string, ReactNode> = {
+      innovation: <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" />,
+      integrity: <><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></>,
+      quality: <><circle cx="12" cy="9" r="6" /><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7" /></>,
+      commitment: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" /></>,
+      caring: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />,
+      customer: <><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="14" width="4" height="6" rx="1.5" /><rect x="17" y="14" width="4" height="6" rx="1.5" /></>,
+    };
+    const iconFor = (name: string) => valueIcon[Object.keys(valueIcon).find(key => name.toLowerCase().startsWith(key)) || ""];
+    body = <>
+      <section className="wrap about-statements">{statements.map((g, i) => {
+        return <StatementCard key={g.heading!.id} label={g.heading!.text} text={g.blocks.map(b => b.text).join(" ")}
+          icon={i === 0 ? <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></> : <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" /></>} />;
+      })}</section>
+      {valuesGroup && <section className="wrap about-values">
+        <div className="about-values-head">
+          <h2>{valuesGroup.heading!.text.replace(/:\s*$/, "")}</h2>
+          {valuesIntro.map(b => <p key={b.id}>{b.text}</p>)}
+        </div>
+        <ol>{values.map((v, i) => <li key={v.name}>
+          <span className="about-value-number" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          <span className="about-value-icon" aria-hidden="true"><svg viewBox="0 0 24 24">{iconFor(v.name)}</svg></span>
+          <h3>{v.name}</h3>
+          <p className="about-value-tagline">{v.tagline}</p>
+          <p>{v.text}</p>
+        </li>)}</ol>
+      </section>}
+    </>;
+  } else if (slug === "about/infrastructure") {
+    const groups = sectionsFrom(blocks);
+    const sections = groups.filter(g => g.heading);
+    const stats = [1, 2, 3, 4].map(n => ({ value: u[`infraStat${n}Value`], label: u[`infraStat${n}Label`] })).filter(st => st.value && st.label);
+    body = <>
+      {stats.length > 0 && <dl className="wrap about-stats">{stats.map(st => <div key={st.label}><dt>{st.value}</dt><dd>{st.label}</dd></div>)}</dl>}
+      {sections.map((g, index) => {
+        const head = g.heading!;
+        const logos = g.blocks.flatMap(b => original?.media.find(m => m.at === b.id && m.layout === "logos")?.images || []);
+        const photo = [head, ...g.blocks].flatMap(b => original?.media.filter(m => m.at === b.id && m.layout !== "logos").flatMap(m => m.images) || [])[0];
+        const tests = g.blocks.find(b => b.type === "list")?.items || [];
+        if (logos.length) return <section className="wrap about-certified" key={head.id}>
+          <div className="about-certified-head"><h2>{head.text.replace(/\.$/, "")}</h2><div>{g.blocks.map(b => <p key={b.id}>{b.text.replace(/\.{2,}$/, ".")}</p>)}</div></div>
+          {/* A ticker that keeps sliding: the list runs twice so it loops without a gap; the copy is hidden from screen readers. */}
+          <div className="about-ticker">
+            <div className="about-ticker-track">
+              {[0, 1].map(copy => <ul key={copy} aria-hidden={copy ? true : undefined}>{logos.map(l => <li key={l.image}><img src={l.image} alt="" loading="lazy" /><span>{l.imageAlt}</span></li>)}</ul>)}
+            </div>
+          </div>
+        </section>;
+        // Each test gets its own photo tile (cut from the lab collage; set per test in the portal's UI text).
+        if (tests.length) return <section className="wrap about-labs" key={head.id}>
+          <h2>{head.text.replace(/(\d)\+(\S)/, "$1+ $2")}</h2>
+          <ol>{tests.map((t, i) => {
+            const m = t.replace(/^\d+\.\s*/, "").match(/^(.+?)\s*\((.+)\)\s*$/);
+            const image = u[`infraLabPhoto${i + 1}`] || photo?.image;
+            return <li key={t}>
+              {image && <div className="about-lab-photo"><img src={image} alt="" loading="lazy" /></div>}
+              <div className="about-lab-text">
+                <span>{String(i + 1).padStart(2, "0")}</span>
+                <div><strong>{m ? m[1] : t}</strong>{m && <p>{capitalise(m[2].replace(/^for\s+/i, ""))}</p>}</div>
+              </div>
+            </li>;
+          })}</ol>
+        </section>;
+        const points = g.blocks.map(b => b.text.match(/^([^:]{4,80}):\s+(.+)$/));
+        // Photo sides alternate among the photo sections only.
+        const side = sections.slice(0, index).filter(o => o.blocks.every(b => b.type !== "list") && [o.heading!, ...o.blocks].some(b => original?.media.some(m => m.at === b.id && m.layout !== "logos"))).length;
+        return <section className={`wrap about-feature${photo ? "" : " no-photo"}${photo && side % 2 ? " is-flipped" : ""}`} key={head.id}>
+          <div>
+            <h2>{head.text}</h2>
+            {g.blocks.map((b, i) => points[i] ? null : <p key={b.id}>{b.text}</p>)}
+            {points.some(Boolean) && <ol className="about-points">{points.map((m, i) => m && <li key={g.blocks[i].id}>
+              <span aria-hidden="true">{String(points.slice(0, i + 1).filter(Boolean).length).padStart(2, "0")}</span>
+              <div><strong>{m[1]}</strong><p>{m[2]}</p></div>
+            </li>)}</ol>}
+          </div>
+          {photo && <Photo src={photo.image} alt={photo.imageAlt} />}
+        </section>;
+      })}
+    </>;
+  } else if (slug === "about/clientele") {
+    const groups = sectionsFrom(blocks);
+    const lead = groups.find(g => !g.heading);
+    const leadPhoto = lead?.blocks.flatMap(b => media(b.id))[0];
+    const brandsHeading = groups.find(g => g.heading && /brand/i.test(g.heading.text))?.heading;
+    const stories = groups.find(g => g.heading && /stor/i.test(g.heading.text));
+    const quotes = (stories?.blocks || []).reduce<{ quote: string; role?: string }[]>((list, b) => {
+      if (b.text.length > 80) list.push({ quote: b.text });
+      else if (list.length) list[list.length - 1].role = b.text;
+      return list;
+    }, []);
+    // Two ticker rows sliding in opposite directions; each row's list runs twice so it loops without a gap.
+    const half = Math.ceil(c.brands.length / 2);
+    const brandRows = [c.brands.slice(0, half), c.brands.slice(half)].filter(r => r.length);
+    body = <>
+      {brandsHeading && <section className="wrap about-clients">
+        <div className="about-clients-head"><h2>{brandsHeading.text}</h2>{u.clienteleBrandsNote && <p>{u.clienteleBrandsNote}</p>}</div>
+        <div className="about-ticker about-logo-ticker">{brandRows.map((row, r) => <div className={`about-ticker-track${r ? " is-reverse" : ""}`} key={r}>
+          {[0, 1].map(copy => <ul key={copy} aria-hidden={copy ? true : undefined}>{row.map(brand => <li key={brand.name}>
+            {brand.image ? <img src={brand.image} alt={copy ? "" : brand.imageAlt || brand.name} loading="lazy" /> : <span>{brand.name}</span>}
+          </li>)}</ul>)}
+        </div>)}</div>
+      </section>}
+      {quotes.length > 0 && <section className={`wrap about-stories${leadPhoto ? "" : " no-photo"}`}>
+        {leadPhoto && <Photo src={leadPhoto.image} alt={leadPhoto.imageAlt} />}
+        <div>
+          <h2>{stories!.heading!.text}</h2>
+          {quotes.map(q => <figure key={q.quote}>
+            <span aria-hidden="true">“</span>
+            <blockquote>{q.quote}</blockquote>
+            {q.role && <figcaption>{q.role}</figcaption>}
+          </figure>)}
+        </div>
+      </section>}
+    </>;
+  } else if (slug === "awards") {
+    // One row per award or event (repeat captions merge), newest year first; each row shows all its photos.
+    type Award = { key: string; title: string; year: string; photos: { id: string; image: string; alt: string }[] };
+    const rows: Award[] = [];
+    for (const b of blocks) {
+      const caption = capitalise(b.text.trim());
+      const key = caption.toLowerCase();
+      const year = caption.match(/\b(19|20)\d\d\b/)?.[0] || "";
+      const photos = media(b.id).slice(0, 1).map(img => ({ id: b.id, image: img.image, alt: img.imageAlt || caption }));
+      if (!photos.length) continue;
+      const row = rows.find(r => r.key === key);
+      if (row) row.photos.push(...photos);
+      else rows.push({ key, year, title: /\d(st|nd|rd|th)\s+\w+\s+\d{4}$/.test(caption) ? caption.replace(/,?\s*\d+(st|nd|rd|th)\s+\w+\s+\d{4}$/, "") : caption.replace(/\s+(19|20)\d\d$/, ""), photos });
+    }
+    rows.sort((a, b) => (b.year || "0").localeCompare(a.year || "0"));
+    // A gallery: each award spans as many columns as it has photos (up to three); every photo shares one height.
+    body = <section className="wrap about-awards">
+      <ol>{rows.map(r => <li key={r.key} style={{ "--span": Math.min(3, r.photos.length) } as CSSProperties}>
+        <div className="about-award-photos">{r.photos.map(ph => <AwardPhoto key={ph.id} src={ph.image} alt={ph.alt} />)}</div>
+        <div className="about-award-head">
+          {r.year && <span className="about-award-year">{r.year}</span>}
+          <h2>{r.title}</h2>
+        </div>
+      </li>)}</ol>
+    </section>;
+  }
+  // The main About page's own photo (Sh. DV Mittal) moves into the journey; the top uses a separate photo, if set.
+  const main = slug === "about";
+  const visionPage = slug === "about/vision-mission";
+  const heroImage = main ? u.aboutHeroImage : page.image;
+  const heroAlt = main ? u.aboutHeroImageAlt || "" : page.imageAlt;
+  return <div className={`company-page about-page about-${slug.split("/").pop()}`}>
+    <section className={`wrap about-hero${heroImage ? "" : " no-photo"}${visionPage ? " is-vision" : ""}`}>
+      <div>
+        <p className="eyebrow">{page.eyebrow}</p>
+        <h1>{heading}</h1>
+        {intro && <p className="about-intro">{intro}</p>}
+        {heroLead && <div className="about-hero-lead"><ClampedText paras={[heroLead.text]} limit={260} /></div>}
+        {visionLead && <p className="about-vision-lead">{visionLead.split(/(create customers for life)/i).map((part, i) => i % 2 ? <strong key={i}>{part}</strong> : part)}</p>}
+        {visionDescription && <p className="about-hero-lead">{visionDescription}</p>}
+        {slug === "awards" && u.awardsDescription && <p className="about-hero-lead">{u.awardsDescription}</p>}
+      </div>
+      {heroImage && <Photo src={heroImage} alt={heroAlt} eager />}
+    </section>
+    {body}
+    <ContactSection />
+  </div>;
+}
 function CompanyPage({ page }: { page: ContentPage }) {
   const c = useContent();
   const original = useOriginalPage();
@@ -2113,6 +2410,7 @@ function CityPage({ page }: { page: ContentPage }) {
 function GenericPage({ page }: { page: ContentPage }) {
   const c = useContent();
   const original = useOriginalPage();
+  if (ABOUT_PAGES.includes(page.slug)) return <AboutPage page={page} />;
   if (page.slug.startsWith("about") || ["awards", "lalit-mittal", "mohit-mittal"].includes(page.slug)) return <CompanyPage page={page} />;
   if (isCityPage(original)) return <CityPage page={page} />;
   if (["privacy", "terms"].includes(page.slug)) return <LegalPage page={page} />;

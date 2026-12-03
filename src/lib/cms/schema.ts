@@ -296,6 +296,24 @@ export function validateContent(input: unknown) {
     post.kind === "story" && post.storyPages?.some(page => page.href === "/blog/best-acp-sheets-for-petrol-pump-canopies/")
       ? { ...post, storyPages: post.storyPages.map(page => page.href === "/blog/best-acp-sheets-for-petrol-pump-canopies/" ? { ...page, href: "/blog/top-acp-sheets-for-petrol-pump-canopies/" } : page) }
       : post) };
+  // Award photos sat small inside wide transparent margins; point them at trimmed copies (originals are kept).
+  {
+    const trim = (url: unknown) => typeof url === "string" && /^\/assets\/images\/awards\/.+(?<!-trim)\.webp$/.test(url) ? url.replace(/\.webp$/, "-trim.webp") : url;
+    if (Array.isArray(raw.originalPages)) raw = { ...raw, originalPages: (raw.originalPages as { route?: string; media?: { images?: { image?: string }[] }[] }[]).map(page => page.route === "awards" && Array.isArray(page.media)
+      ? { ...page, media: page.media.map(m => ({ ...m, images: (m.images || []).map(img => ({ ...img, image: trim(img.image) as string })) })) } : page) };
+    // The Awards hero repeated the gallery's first photo; it now uses a stock trophy (only if still the old photo).
+    const oldHero = /^\/assets\/images\/awards\/Make%20In%20India%20Icon%20Award-1b(-trim)?\.webp$/;
+    if (Array.isArray(raw.pages)) raw = { ...raw, pages: (raw.pages as { slug?: string; image?: string; imageAlt?: string }[]).map(page => page.slug !== "awards" ? page
+      : oldHero.test(page.image || "") ? { ...page, image: "/stock/gold-trophy.webp", imageAlt: "A gold trophy on a soft grey background" } : { ...page, image: trim(page.image) as string }) };
+  }
+  // Two Quality Assurance points on Infrastructure carried product-benefit titles that didn't match their text.
+  if (Array.isArray(raw.originalPages)) {
+    const retitle = (text: unknown) => typeof text !== "string" ? text : text
+      .replace(/^Long-term Savings on Maintenance and Requires Minimal Upkeep: (We follow an inline process check)/, "Inline process check: $1")
+      .replace(/^Available in a Range of Colors & Finishes with Sleek & Modern Designs: (Before being dispatched)/, "Final inspection before dispatch: $1");
+    raw = { ...raw, originalPages: (raw.originalPages as { route?: string; blocks?: { text?: string }[] }[]).map(page => page.route === "about/infrastructure" && Array.isArray(page.blocks)
+      ? { ...page, blocks: page.blocks.map(b => ({ ...b, text: retitle(b.text) as string })) } : page) };
+  }
   // The blog list moved to three columns: nine posts a page instead of the earlier eight.
   if (raw.blog && typeof raw.blog === "object" && (raw.blog as { postsPerPage?: number }).postsPerPage === 8) raw = { ...raw, blog: { ...raw.blog, postsPerPage: 9 } };
   // One-time menu and layout updates for stored content (each step is safe to repeat):

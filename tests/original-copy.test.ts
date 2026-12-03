@@ -16,6 +16,13 @@ test("all captured original source pages preserve extracted main-content text", 
     assert.ok(r.hero.title, r.sourceUrl);
   }
 });
+// Deliberate copy fixes over the original site, applied by the content migration.
+const corrections: Record<string, string> = {
+  "Long-term Savings on Maintenance and Requires Minimal Upkeep: We follow": "Inline process check: We follow",
+  "Available in a Range of Colors & Finishes with Sleek & Modern Designs: Before being dispatched": "Final inspection before dispatch: Before being dispatched",
+};
+const corrected = (value: unknown) => typeof value !== "string" ? value
+  : Object.entries(corrections).reduce((text, [from, to]) => text.startsWith(from) ? to + text.slice(from.length) : text, value);
 test("import maps all original addresses to 62 editable records and preserves wording", () => {
   const result = importOriginalCopy(c);
   assert.equal(result.pages, 62);
@@ -31,7 +38,7 @@ test("import maps all original addresses to 62 editable records and preserves wo
       for (const key of ["text", "items", "rows"] as const)
         assert.deepEqual(
           p.blocks[i][key],
-          r.blocks[i][key],
+          key === "text" ? corrected(r.blocks[i][key]) : r.blocks[i][key],
           r.exactPath + " " + key,
         );
     }
