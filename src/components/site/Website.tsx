@@ -1244,35 +1244,63 @@ function ProductDetail({ p }: { p: Product }) {
     </div>
   );
 }
+/** Project categories in the content vary in case and wording ("Exterior Facade", "Interiors"); group them under
+ *  one label each for the filter tabs. */
+const projectGroup = (category: string) => {
+  const key = category.trim().toLowerCase();
+  return key === "interiors" ? "interior design" : key;
+};
 function Projects() {
   const c = useContent();
+  const u = c.ui;
   const original = useOriginalPage();
+  const page = c.pages.find((p) => p.slug === "projects")!;
   const [filter, setFilter] = useState("all");
+  const [shown, setShown] = useState(12);
+  const groups = [...new Map(c.projects.map(p => [projectGroup(p.category), capitalise(projectGroup(p.category))])).entries()]
+    .map(([key, label]) => ({ key, label, count: c.projects.filter(p => projectGroup(p.category) === key).length }))
+    .sort((a, b) => b.count - a.count);
+  const tabs = [{ key: "all", label: u.all, count: c.projects.length }, ...groups];
+  const list = c.projects.filter(p => filter === "all" || projectGroup(p.category) === filter);
+  const grid = useRef<HTMLDivElement>(null);
+  useSlideOnChange(grid, tabs.findIndex(t => t.key === filter));
+  const heading = original?.blocks.find(b => b.type === "heading")?.text;
+  const lead = original?.blocks.find(b => b.type === "paragraph")?.text;
   return (
     <div className="projects-page">
-      <Intro page={c.pages.find((p) => p.slug === "projects")!} />
-      {original && <div className="original-copy wrap projects-introduction">
-        <OriginalBlocks blocks={original.blocks.slice(0, 2)} title={original.title} />
-      </div>}
-      <section className="wrap section no-top">
-        <div className="pills">
-          {["all", ...new Set(c.projects.map((p) => p.category))].map((s) => (
-            <button
-              key={s}
-              aria-pressed={s === filter}
-              onClick={() => setFilter(s)}
-            >
-              {s === "all" ? c.ui.all : s}
-            </button>
-          ))}
+      <section className="wrap projects-hero">
+        <div>
+          <p className="eyebrow">{page.eyebrow}</p>
+          <h1>{page.title}</h1>
         </div>
-        <div className="project-grid all-projects">
-          {c.projects
-            .filter((p) => filter === "all" || p.category === filter)
-            .map((p) => (
-              <div key={p.slug}><ProjectCard p={p} />{p.source === "https://citybond.in/projects" && <a className="project-original-image" href={p.image} target="_blank" rel="noreferrer">{c.ui.viewFullImage}</a>}</div>
-            ))}
+        <div>
+          {heading && <h2>{heading}</h2>}
+          {(lead || page.description) && <p>{lead || page.description}</p>}
         </div>
+      </section>
+      <section className="wrap projects-list">
+        <div className="projects-tabs" role="group" aria-label={u.projectsFilter || page.title}>
+          {tabs.map(t => <button type="button" key={t.key} aria-pressed={filter === t.key} onClick={() => { setFilter(t.key); setShown(12); }}>
+            {t.label}<span>{t.count}</span>
+          </button>)}
+          <TabIndicator watch={filter} />
+        </div>
+        <div className="projects-grid" ref={grid}>
+          {list.slice(0, shown).map(p => <Link className="projects-card" href={`/projects/${p.slug}`} key={p.slug}>
+            <span className="projects-card-photo">
+              <img src={p.image} alt={p.imageAlt} loading="lazy" />
+              <span className="card-arrow"><CardArrow /></span>
+            </span>
+            <span className="projects-card-text">
+              <strong>{p.name}</strong>
+              <small>{[p.location, capitalise(projectGroup(p.category))].filter(Boolean).join(" · ")}</small>
+            </span>
+          </Link>)}
+        </div>
+        {list.length > shown && <div className="projects-more">
+          <p>{(u.projectsShowing || "").replace("{shown}", String(Math.min(shown, list.length))).replace("{total}", String(list.length))}</p>
+          <button type="button" className="company-leader-more projects-more-button" onClick={() => setShown(n => n + 12)}>{u.projectsLoadMore}<span className="card-arrow"><CardArrow /></span></button>
+        </div>}
       </section>
       <ContactSection />
     </div>
