@@ -27714,7 +27714,24 @@
     "homeCertificationsImageAlt": "Certifications and standards for CityBond ACP",
     "homeAwardsImage": "/assets/images/homepage/award-lalit.jpg",
     "homeAwardsImageAlt": "CityBond awards and recognition",
-    "viewFullImage": "View Full Image"
+    "viewFullImage": "View Full Image",
+    "careerOpeningsNote": "Roles open right now. Pick one to see what it involves, then apply in a couple of minutes.",
+    "careerViewRole": "View role",
+    "careerHideRole": "Hide role",
+    "careerApply": "Apply now",
+    "careerResponsibilities": "What you'll do",
+    "careerRequirements": "What we're looking for",
+    "careerPositionOne": "1 position",
+    "careerPositionMany": "{n} positions",
+    "careerApplyTitle": "Apply to CityBond",
+    "careerApplyText": "Send your details and CV. Our HR team reads every application and replies when there's a fit.",
+    "careerApplyingFor": "Applying for",
+    "careerGeneral": "General application",
+    "careerGeneralNote": "Not a listed role? Tell us where you fit",
+    "careerNoOpenings": "No openings right now. Send us your CV and we'll get in touch when a role fits.",
+    "careerMessage": "Tell us about yourself",
+    "careerSubmit": "Send application",
+    "careerEmailLabel": "Or email your CV to"
   },
   "blog": {
     "title": "Blogs & Updates",
@@ -38100,5 +38117,59 @@
   ],
   "sourceRevision": 1,
   "copyRevision": 1,
-  "mediaRevision": 1
+  "mediaRevision": 1,
+  "jobs": [
+    {
+      "slug": "regional-sales-manager-kolkata",
+      "title": "Regional Sales Manager / State Head",
+      "status": "open",
+      "department": "Sales",
+      "location": "Kolkata",
+      "employment": "Full-time",
+      "experience": "7–12 years",
+      "openings": 1,
+      "summary": "Run CityBond's business across your state: grow the dealer network, win project specifiers and keep stock, payments and reporting on track.",
+      "responsibilities": [
+        "Handle overall assigned territory from driving sales to product availability to payment collection for all range.",
+        "Appointment & nurture the right business partner (Distributors / Dealers).",
+        "Consistently improve retail reach & retail productivity.",
+        "Generate high-quality sales leads from Project Specifiers like Architects, Interior Designers, Civil Consultants, PMCs, Contractors, Aluminium Fabricators, and Facade consultants.",
+        "Follow-up for stocks & other issues related to channel partners.",
+        "Align between branch finance, logistics and sales teams.",
+        "Team MIS & Reporting (Including Daily Sales Report)."
+      ],
+      "requirements": [
+        "Experience in sales and marketing, preferably in the building material industry.",
+        "Minimum 7 years of relevant experience.",
+        "Excellent communication skills and high energy levels."
+      ],
+      "postedAt": ""
+    },
+    {
+      "slug": "area-sales-manager-chandigarh",
+      "title": "Area Sales Manager",
+      "status": "open",
+      "department": "Sales",
+      "location": "Chandigarh",
+      "employment": "Full-time",
+      "experience": "5–10 years",
+      "openings": 1,
+      "summary": "Win and grow business with architects, builders, contractors and consultants across the Chandigarh region.",
+      "responsibilities": [
+        "Develop and maintain relationships with architects, builders, contractors, interior designers, influencers, and project management consultants to generate business.",
+        "Maintain and enhance relationships with existing customers through meetings, calls, and emails.",
+        "Deliver presentations to potential clients to promote our products.",
+        "Achieve sales targets and increase market share.",
+        "Execute business strategies and concepts.",
+        "Provide accurate cost calculations and quotations to customers.",
+        "Negotiate terms of agreements and close sales deals."
+      ],
+      "requirements": [
+        "Experience in sales and marketing with architects, builders, contractors, etc., preferably in the building material industry.",
+        "Minimum 3 years of relevant experience.",
+        "Excellent communication skills and high energy levels."
+      ],
+      "postedAt": ""
+    }
+  ]
 }

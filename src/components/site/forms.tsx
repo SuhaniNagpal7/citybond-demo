@@ -155,7 +155,7 @@ export function EnquiryForm({
       )}
       </div>
       <label>
-        {c.ui.message}
+        {type === "career" ? c.ui.careerMessage || c.ui.message : c.ui.message}
         <textarea
           name="message"
           rows={3}
@@ -214,7 +214,7 @@ export function EnquiryForm({
       </label>
       </div>
       <button className="button" type="submit" disabled={busy}>
-        {busy ? c.ui.sending : c.ui.submit}
+        {busy ? c.ui.sending : type === "career" ? c.ui.careerSubmit || c.ui.submit : c.ui.submit}
         <span aria-hidden="true">↗</span>
       </button>
       </div>

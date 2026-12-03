@@ -106,6 +106,22 @@ export const pageSchema = z.object({
   cta: link,
   source: safeUrl,
 });
+/** A job opening on the Careers page, edited from the portal's Careers tab. */
+export const jobSchema = z.object({
+  slug,
+  title: short.min(1),
+  status: z.enum(["open", "closed"]).default("open"),
+  department: short.default(""),
+  location: short.default(""),
+  employment: short.default("Full-time"),
+  experience: short.default(""),
+  openings: z.number().int().min(1).max(99).default(1),
+  summary: text.default(""),
+  responsibilities: z.array(text).max(30).default([]),
+  requirements: z.array(text).max(30).default([]),
+  postedAt: z.string().max(40).default(""),
+});
+export type Job = z.infer<typeof jobSchema>;
 export const contentSchema = z.object({
   schemaVersion: z.literal(1),
   sourceRevision: z.literal(1).default(1),
@@ -266,6 +282,7 @@ export const contentSchema = z.object({
     )
     .max(30),
   brands: z.array(z.object({ name: short, image, imageAlt: short })).max(50),
+  jobs: z.array(jobSchema).max(50).default([]),
 });
 export type SiteContent = z.infer<typeof contentSchema>;
 export type Product = z.infer<typeof productSchema>;
@@ -381,6 +398,8 @@ export function validateContent(input: unknown) {
   const site = raw.site && typeof raw.site === "object" ? raw.site as Record<string, unknown> : undefined;
   if (site && (!site.footerLogo || site.footerLogo === "/citybond/brand-lockup.svg"))
     raw = { ...raw, site: { ...site, footerLogo: "/citybond/brand-lockup-white.svg" } };
+  // Job openings arrived with the Careers tab; stored content without them starts from the current openings.
+  if (!Array.isArray(raw.jobs)) raw = { ...raw, jobs: seed.jobs };
   const c = contentSchema.parse({
     ...raw,
     ...(raw.routeRevision !== 2

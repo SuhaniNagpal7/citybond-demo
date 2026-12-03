@@ -6,6 +6,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useId,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -13,6 +14,7 @@ import {
   useState,
   useSyncExternalStore,
   type CSSProperties,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import type { SiteContent, ContentPage, Product } from "@/lib/cms/schema";
@@ -2618,6 +2620,155 @@ function SitemapPage({ page }: { page: ContentPage }) {
     </nav></details>
   </div>;
 }
+/** A styled dropdown for the role being applied for: a button that opens a scrolling list (a listbox), with
+ *  arrow keys, Home/End, Enter and Escape, so it stays usable however many roles are open. */
+function RolePicker({ label, value, options, onChange }: { label: string; value: string; options: { value: string; title: string; note?: string }[]; onChange: (value: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const id = useId();
+  const box = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const selected = Math.max(0, options.findIndex(o => o.value === value));
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", away);
+    list.current?.focus();
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
+  useEffect(() => { if (open) list.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" }); }, [active, open]);
+  const show = () => { setActive(selected); setOpen(true); };
+  const choose = (i: number) => { onChange(options[i].value); setOpen(false); button.current?.focus(); };
+  const onListKey = (e: KeyboardEvent<HTMLUListElement>) => {
+    const keys: Record<string, () => void> = {
+      ArrowDown: () => setActive(a => Math.min(options.length - 1, a + 1)),
+      ArrowUp: () => setActive(a => Math.max(0, a - 1)),
+      Home: () => setActive(0),
+      End: () => setActive(options.length - 1),
+      Enter: () => choose(active),
+      " ": () => choose(active),
+      Escape: () => { setOpen(false); button.current?.focus(); },
+      Tab: () => setOpen(false),
+    };
+    if (!keys[e.key]) return;
+    if (e.key !== "Tab") e.preventDefault();
+    keys[e.key]();
+  };
+  const current = options[selected];
+  return <div className={`role-picker${open ? " is-open" : ""}`} ref={box}>
+    <span className="role-picker-label" id={`${id}-label`}>{label}</span>
+    <button type="button" ref={button} className="role-picker-button" aria-haspopup="listbox" aria-expanded={open} aria-labelledby={`${id}-label ${id}-value`}
+      onClick={() => open ? setOpen(false) : show()}
+      onKeyDown={e => { if (["ArrowDown", "ArrowUp"].includes(e.key)) { e.preventDefault(); show(); } }}>
+      <span id={`${id}-value`}><strong>{current?.title}</strong>{current?.note && <small>{current.note}</small>}</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+    </button>
+    <ul ref={list} className="role-picker-list" role="listbox" tabIndex={-1} aria-labelledby={`${id}-label`} hidden={!open}
+      aria-activedescendant={open ? `${id}-option-${active}` : undefined} onKeyDown={onListKey}>
+      {options.map((o, i) => <li key={o.value || "general"} id={`${id}-option-${i}`} data-index={i} role="option" aria-selected={i === selected}
+        className={i === active ? "is-active" : ""} onPointerEnter={() => setActive(i)} onClick={() => choose(i)}>
+        <span><strong>{o.title}</strong>{o.note && <small>{o.note}</small>}</span>
+        {i === selected && <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>}
+      </li>)}
+    </ul>
+  </div>;
+}
+/** Careers: an About-style hero, the open roles (from the portal's Careers tab) as rows that open to show the
+ *  role, colleagues' stories, then the application form, which records the role being applied for. */
+function CareersPage({ page }: { page: ContentPage }) {
+  const c = useContent();
+  const u = c.ui;
+  const original = useOriginalPage();
+  const blocks = original?.blocks || [];
+  const storiesAt = blocks.findIndex(b => b.type === "heading" && /stor/i.test(b.text));
+  const openingsAt = blocks.findIndex(b => b.type === "heading" && /opening/i.test(b.text));
+  const lead = blocks.find(b => b.type === "paragraph");
+  const photo = original?.media.find(m => m.at === lead?.id)?.images[0];
+  const stories = (storiesAt >= 0 ? blocks.slice(storiesAt + 1, openingsAt > storiesAt ? openingsAt : undefined) : [])
+    .filter(b => b.type === "paragraph")
+    .reduce<{ quote: string; name?: string; role?: string }[]>((list, b) => {
+      if (b.text.length > 90) list.push({ quote: b.text });
+      else if (list.length) { const words = b.text.trim().split(/\s+/); list[list.length - 1].name = words.slice(0, 2).join(" "); list[list.length - 1].role = words.slice(2).join(" "); }
+      return list;
+    }, []);
+  const jobs = c.jobs.filter(job => job.status === "open");
+  const [open, setOpen] = useState<string | null>(null);
+  const [position, setPosition] = useState("");
+  const apply = (title: string) => {
+    setPosition(title);
+    document.getElementById("apply")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  };
+  const positions = (n: number) => n === 1 ? u.careerPositionOne : (u.careerPositionMany || "").replace("{n}", String(n));
+  return <div className="company-page about-page careers-page">
+    <section className={`wrap about-hero${photo || page.image ? "" : " no-photo"}`}>
+      <div>
+        <p className="eyebrow">{page.eyebrow}</p>
+        <h1>{original?.title || page.title}</h1>
+        {(original?.description || page.description) && <p className="about-intro">{original?.description || page.description}</p>}
+        {lead && <div className="about-hero-lead"><ClampedText paras={[lead.text]} limit={260} /></div>}
+      </div>
+      {(photo || page.image) && <Photo src={photo?.image || page.image} alt={photo?.imageAlt || page.imageAlt} eager />}
+    </section>
+    <section className="wrap careers-openings" id="openings">
+      <div className="careers-head">
+        <h2>{openingsAt >= 0 ? blocks[openingsAt].text : u.careerApplyTitle}<span>{jobs.length}</span></h2>
+        <p>{jobs.length ? u.careerOpeningsNote : u.careerNoOpenings}</p>
+      </div>
+      {jobs.length > 0 && <ol className="careers-jobs">{jobs.map((job, index) => {
+        const expanded = open === job.slug;
+        return <li key={job.slug} className={expanded ? "is-open" : ""}>
+          <div className="careers-job-head">
+            <button type="button" className="careers-job-toggle" aria-expanded={expanded} aria-controls={`job-${job.slug}`} onClick={() => setOpen(expanded ? null : job.slug)}>
+              <span className="careers-job-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <span className="careers-job-name">
+                {job.department && <span className="careers-job-department">{job.department}</span>}
+                <span className="careers-job-title">{job.title}</span>
+              </span>
+              <span className="careers-job-meta">
+                {job.location && <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>{job.location}</span>}
+                {job.experience && <span>{job.experience}</span>}
+                {job.employment && <span>{job.employment}</span>}
+                <span>{positions(job.openings)}</span>
+              </span>
+              <span className="careers-job-more">{expanded ? u.careerHideRole : u.careerViewRole}<span className="careers-job-plus" aria-hidden="true" /></span>
+            </button>
+          </div>
+          <div className="careers-job-body" id={`job-${job.slug}`} role="region" aria-label={job.title} inert={!expanded}>
+            <div>
+              {job.summary && <p className="careers-job-summary">{job.summary}</p>}
+              <div className="careers-job-lists">
+                {job.responsibilities.filter(Boolean).length > 0 && <div><h3>{u.careerResponsibilities}</h3><ul>{job.responsibilities.filter(Boolean).map(r => <li key={r}>{r}</li>)}</ul></div>}
+                {job.requirements.filter(Boolean).length > 0 && <div><h3>{u.careerRequirements}</h3><ul>{job.requirements.filter(Boolean).map(r => <li key={r}>{r}</li>)}</ul></div>}
+              </div>
+              <button type="button" className="company-leader-more careers-apply" onClick={() => apply(job.title)}>{u.careerApply}<span className="card-arrow"><CardArrow /></span></button>
+            </div>
+          </div>
+        </li>;
+      })}</ol>}
+    </section>
+    {stories.length > 0 && <section className="wrap about-stories no-photo careers-stories">
+      <div>
+        <h2>{blocks[storiesAt].text}</h2>
+        <div className="careers-story-grid">{stories.map(st => <figure key={st.quote}>
+          <span aria-hidden="true">“</span>
+          <blockquote>{st.quote}</blockquote>
+          {st.name && <figcaption><strong>{st.name}</strong>{st.role}</figcaption>}
+        </figure>)}</div>
+      </div>
+    </section>}
+    <section className="wrap careers-apply-section" id="apply">
+      <div className="careers-apply-copy">
+        <h2>{u.careerApplyTitle}</h2>
+        <p>{u.careerApplyText}</p>
+        <RolePicker label={u.careerApplyingFor} value={position} onChange={setPosition}
+          options={[{ value: "", title: u.careerGeneral, note: u.careerGeneralNote }, ...jobs.map(job => ({ value: job.title, title: job.title, note: [job.location, job.experience].filter(Boolean).join(" · ") }))]} />
+        <p className="careers-email">{u.careerEmailLabel} <a href={`mailto:${u.careerEmail}`}>{u.careerEmail}</a></p>
+      </div>
+      <EnquiryForm c={c} type="career" context={{ position: position || u.careerGeneral }} />
+    </section>
+  </div>;
+}
 function ContactPage({
   page,
   type,
@@ -2767,7 +2918,8 @@ export function Website({
   else if (route === "visualiser") body = <Visualiser />;
   else if (route === "visualizer") body = <VisualizerPage page={p!} />;
   else if (route === "product-finder") body = <Quiz />;
-  else if (["contact", "become-a-dealer", "samples", "careers"].includes(route))
+  else if (route === "careers" && p) body = <CareersPage page={p} />;
+  else if (["contact", "become-a-dealer", "samples"].includes(route))
     body = (
       <ContactPage
         page={p!}

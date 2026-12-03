@@ -40,10 +40,11 @@ const groups = [
   {name:"Products",tabs:["products"]},
   {name:"Journal",tabs:["blogs","blog"]},
   {name:"Resources",tabs:["resources"]},
+  {name:"Careers",tabs:["jobs"]},
   {name:"Enquiries",tabs:["inbox"]},
   {name:"Settings",tabs:["site","seoPages","ui","team","offices","testimonials","brands","history"]},
 ];
-const titles: Record<string,string> = {originalPages:"Page content",home:"Homepage design",pages:"Page images & layout",roles:"Customer journeys",blogs:"Articles & web stories",blog:"Journal settings",ui:"Interface text",site:"Brand & navigation",seoPages:"Search metadata",inbox:"Enquiries",history:"Publish history"};
+const titles: Record<string,string> = {jobs:"Job openings",originalPages:"Page content",home:"Homepage design",pages:"Page images & layout",roles:"Customer journeys",blogs:"Articles & web stories",blog:"Journal settings",ui:"Interface text",site:"Brand & navigation",seoPages:"Search metadata",inbox:"Enquiries",history:"Publish history"};
 const label = (s: string) => titles[s] ||
   s
     .replace(/([A-Z])/g, " $1")
@@ -118,6 +119,7 @@ function emptyTemplate(path: string, value: Value): Value {
       source: "",
     },
     brands: { name: "", image: "", imageAlt: "" },
+    jobs: { slug: "new-role-" + Date.now().toString(36), title: "New role", status: "open", department: "Sales", location: "", employment: "Full-time", experience: "", openings: 1, summary: "", responsibilities: [""], requirements: [""], postedAt: new Date().toISOString().slice(0, 10) },
     finishes: { name: "New finish", image: "", hex: "#b3aa91" },
     blocks: { title: "New section", text: "", image: "", imageAlt: "" },
     specs: { label: "Specification", value: "" },
@@ -340,7 +342,7 @@ function Field({
     );
   const image = /image$|logo$/i.test(key) && !/alt$/i.test(key);
   const multiline =
-    /description|body|text|quote|footer|message|address/i.test(key) ||
+    /description|body|text|quote|footer|message|address|summary/i.test(key) ||
     String(value).length > 160 ||
     String(value).includes("\n");
   const options =
@@ -348,6 +350,10 @@ function Field({
       ? ["heading", "paragraph", "list", "table", "link"]
       : key === "status" && path.startsWith("blogs.")
         ? ["draft", "published"]
+        : key === "status" && path.startsWith("jobs.")
+        ? ["open", "closed"]
+        : key === "employment" && path.startsWith("jobs.")
+        ? ["Full-time", "Part-time", "Contract", "Internship"]
         : key === "type"
           ? ["catalogue", "magazine", "article", "report", "podcast"]
           : path.includes(".segments.")
@@ -442,6 +448,7 @@ function RecordEditor({value,path,onChange}:{value:Value;path:string;onChange:(v
   const config: Record<string,Record<string,string[]>> = {
     blogs: {Content:["title","slug","status","description",...(record.kind === "story" ? ["storyPages"] : ["contentHtml", "body"])],"Images & details":["image","imageAlt","kind","author","authorSlug","publishedAt","modifiedAt","category","categorySlug","categories","tags"],SEO:["metaTitle","metaDescription","source","sourceId"]},
     products: {Content:["name","slug","menuCategory","description","body"],"Images & details":["image","imageAlt","finishes","category","collection","segments","applications","specs"],Source:["source"]},
+    jobs: {Role:["title","status","summary","responsibilities","requirements"],Details:["location","experience","openings","employment","department","slug","postedAt"]},
     originalPages: {Content:["title","description","blocks"],Images:["media"],SEO:["metaTitle","metaDescription"],Source:["route","sourceUrl","importedAt"]},
   };
   const tabs=config[type];
@@ -453,11 +460,11 @@ function CollectionEditor({value,path,onChange}: {value: Value[]; path: string; 
   const [search,setSearch] = useState("");
   const item = value[selected];
   const protectedItem = !!(item && typeof item === "object" && !Array.isArray(item) && (item.source || path === "originalPages" || path === "seoPages"));
-  const entries = value.map((v,index) => { const r = v as Record<string,Value>; return {index,name:String(r.name || r.title || r.city || r.label || r.route || `Item ${index+1}`),subtitle:String(r.slug || r.route || r.path || r.role || ""),kind:String(r.kind || "")}; }).filter(r => `${r.name} ${r.subtitle} ${r.kind}`.toLowerCase().includes(search.toLowerCase()));
+  const entries = value.map((v,index) => { const r = v as Record<string,Value>; return {index,name:String(r.name || r.title || r.city || r.label || r.route || `Item ${index+1}`),subtitle:String(path === "jobs" ? [r.location, r.status === "closed" ? "Closed" : "Open"].filter(Boolean).join(" · ") : r.slug || r.route || r.path || r.role || ""),kind:String(r.kind || "")}; }).filter(r => `${r.name} ${r.subtitle} ${r.kind}`.toLowerCase().includes(search.toLowerCase()));
   return <section className="collection-editor">
     <div className="collection-list">
       <div className="collection-tools"><input aria-label={`Search ${label(path)}`} placeholder="Search…" value={search} onChange={e=>setSearch(e.target.value)} />
-      {path !== "originalPages" && <button type="button" onClick={()=>{onChange([...value,emptyTemplate(path,value)]);setSelected(value.length);setSearch("");}}>Add {path === "blogs" ? "article" : path === "products" ? "product" : "item"}</button>}</div>
+      {path !== "originalPages" && <button type="button" onClick={()=>{onChange([...value,emptyTemplate(path,value)]);setSelected(value.length);setSearch("");}}>Add {path === "blogs" ? "article" : path === "products" ? "product" : path === "jobs" ? "job" : "item"}</button>}</div>
       <small className="collection-count">{entries.length} {label(path).toLowerCase()}</small>
       <div className="collection-rows">{entries.map(r=><button type="button" key={r.index} aria-pressed={selected===r.index} onClick={()=>setSelected(r.index)}><strong>{r.name}</strong><small>{path === "originalPages" ? canonicalPath(r.subtitle) : r.subtitle}{r.kind === "story" ? " · Web story" : ""}</small></button>)}</div>
     </div>
@@ -720,6 +727,7 @@ export function Portal({ authenticated }: { authenticated: boolean }) {
             </small>
           </div>
         )}
+        {tab === "jobs" && <p className="portal-help">Add, edit or close the roles on the Careers page. Set a role to closed to hide it without deleting it; publish to update the live page.</p>}
         {tab === "blogs" && <p className="portal-help">Create an article or web story. Save to preview; set its status to Published before publishing. Existing URL slugs must stay unchanged.</p>}
         {tab === "originalPages" && state && <details className="portal-help import-tools"><summary>About the original website content</summary><p>Edit source wording and SEO here. Page images and the homepage design are available from the Editing menu. Importing resets this text to the captured source.</p><button disabled={busy || dirty} onClick={() => {
           if (confirm("Replace imported page text in this draft with the captured source?")) void run(async () => { const result = await api("import-original", { draftEtag: state.draftEtag }); await load(); setNotice(`Imported ${result.pages} pages into your draft.`); });
