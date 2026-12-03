@@ -3153,13 +3153,17 @@ function Visualiser() {
 
 function Quiz() {
   const c = useContent();
+  const u = c.ui;
+  const page = c.pages.find((p) => p.slug === "product-finder")!;
   const [step, setStep] = useState(0);
   const [reference, setReference] = useState("");
-  const [answers, setAnswers] = useState(["residential", "exterior", "warm"]);
+  const [answers, setAnswers] = useState<string[]>(["", "", ""]);
+  const stage = useRef<HTMLDivElement>(null);
+  useSlideOnChange(stage, step);
   const questions = [
-    { title: c.ui.quizType, options: ["residential", "commercial"] },
-    { title: c.ui.quizUse, options: ["exterior", "interior", "signage"] },
-    { title: c.ui.quizStyle, options: ["warm", "mineral", "metal", "colour"] },
+    { label: u.quizStepType, title: u.quizType, options: ["residential", "commercial"] },
+    { label: u.quizStepUse, title: u.quizUse, options: ["exterior", "interior", "signage"] },
+    { label: u.quizStepStyle, title: u.quizStyle, options: ["warm", "mineral", "metal", "colour"] },
   ];
   const families: Record<string, string[]> = {
     warm: ["Woodgrain"],
@@ -3170,76 +3174,69 @@ function Quiz() {
   const matches = c.products
     .filter(
       (p) =>
-        families[answers[2]].includes(p.collection) &&
-        p.segments.includes(answers[0] as "residential" | "commercial") &&
+        (families[answers[2]] || []).includes(p.collection) &&
+        p.segments.includes((answers[0] || "residential") as "residential" | "commercial") &&
         (answers[1] !== "exterior" || p.slug !== "mirror-series"),
     )
     .slice(0, 3);
+  // Choosing an option moves on to the next step after a beat, so the choice is seen first.
+  const advance = useRef(0);
+  useEffect(() => () => window.clearTimeout(advance.current), []);
+  const choose = (o: string) => {
+    setAnswers((a) => a.map((v, i) => (i === step ? o : v)));
+    window.clearTimeout(advance.current);
+    advance.current = window.setTimeout(() => setStep((s) => Math.min(3, s + 1)), 380);
+  };
+  const done = step >= 3;
+  const restart = () => { setStep(0); setReference(""); setAnswers(["", "", ""]); };
   return (
     <div className="planning-page finder-page">
-      <Intro page={c.pages.find((p) => p.slug === "product-finder")!} />
-      <section className="wrap quiz section no-top">
-        {step < 3 ? (
-          <>
-            <div className="quiz-progress">
-              {[0, 1, 2].map((i) => (
-                <span key={i} className={i <= step ? "active" : ""} />
-              ))}
-            </div>
-            <p className="eyebrow">
-              {c.ui.step} 0{step + 1} / 03
-            </p>
+      <section className="wrap finder">
+        <aside className="finder-side">
+          <p className="eyebrow">{page.eyebrow}</p>
+          <h1>{page.title}{page.accent && <span>{page.accent}</span>}</h1>
+          <p className="finder-intro">{page.description}</p>
+          {/* The three steps with the answers so far; a finished step can be reopened. */}
+          <ol className="finder-steps">
+            {questions.map((q, i) => <li key={q.label} className={i === step && !reference ? "is-current" : answers[i] ? "is-done" : ""}>
+              <button type="button" disabled={!answers[i] && i !== step || !!reference} onClick={() => setStep(i)} aria-current={i === step ? "step" : undefined}>
+                <span className="finder-step-mark" aria-hidden="true">{answers[i] && i !== step ? <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg> : String(i + 1).padStart(2, "0")}</span>
+                <span><small>{q.label}</small><strong>{answers[i] ? u[answers[i]] : q.title}</strong></span>
+              </button>
+            </li>)}
+          </ol>
+        </aside>
+        <div className="finder-stage" ref={stage}>
+          {!done ? <>
+            <div className="finder-progress" aria-hidden="true"><span style={{ width: `${((step + 1) / 3) * 100}%` }} /></div>
+            <p className="finder-count">{u.step} {String(step + 1).padStart(2, "0")} <span>/ 03</span></p>
             <h2>{questions[step].title}</h2>
-            <div className="quiz-options">
-              {questions[step].options.map((o) => (
-                <button
-                  key={o}
-                  aria-pressed={answers[step] === o}
-                  onClick={() =>
-                    setAnswers((a) => a.map((v, i) => (i === step ? o : v)))
-                  }
-                >
-                  {c.ui[o]}
-                  <Arrow />
-                </button>
-              ))}
+            <div className={`finder-options is-${questions[step].options.length}`} role="radiogroup" aria-label={questions[step].title}>
+              {questions[step].options.map((o) => <button type="button" role="radio" key={o} aria-checked={answers[step] === o} onClick={() => choose(o)}>
+                <span className="finder-option-photo">{u[`quizImage_${o}`] && <img src={u[`quizImage_${o}`]} alt="" loading="lazy" />}</span>
+                <span className="finder-option-text"><strong>{u[o]}</strong>{u[`quizHint_${o}`] && <small>{u[`quizHint_${o}`]}</small>}</span>
+                <span className="finder-option-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg></span>
+              </button>)}
             </div>
-            <div className="quiz-actions">
-              <button
-                disabled={step === 0}
-                onClick={() => setStep((s) => s - 1)}
-              >
-                {c.ui.previous}
-              </button>
-              <button className="button" onClick={() => setStep((s) => s + 1)}>
-                {c.ui.next}
-                <Arrow />
-              </button>
+            <div className="finder-actions">
+              <button type="button" className="finder-back" disabled={step === 0} onClick={() => setStep((s) => s - 1)}><span className="finder-back-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5m6-6-6 6 6 6" /></svg></span>{u.previous}</button>
+              <button type="button" className="company-leader-more finder-next" disabled={!answers[step]} onClick={() => setStep((s) => s + 1)}>{u.next}<span className="card-arrow"><CardArrow /></span></button>
             </div>
-          </>
-        ) : !reference ? (
-          <div className="quiz-enquiry">
-            <h2>{c.ui.quizLeadTitle}</h2><p>{c.ui.quizLeadDescription}</p>
-            <EnquiryForm c={c} type="quiz" product={matches[0]?.slug} useCase={answers.map(answer => c.ui[answer]).join(" / ")} context={{segment: answers[0], application: answers[1], finish: answers[2]}} onSuccess={setReference} />
-            <button className="text-link" onClick={() => setStep(2)}>{c.ui.previous}</button>
-          </div>
-        ) : (
-          <>
-            <p role="status">{c.ui.success} {reference}</p>
-            <SectionHead
-              title={c.ui.matches}
-              description={c.ui.matchesDescription}
-            />
-            <div className="product-grid">
-              {matches.map((p) => (
-                <ProductCard p={p} key={p.slug} />
-              ))}
-            </div>
-            <button className="text-link" onClick={() => { setStep(0); setReference(""); }}>
-              {c.ui.restart} ↺
-            </button>
-          </>
-        )}
+          </> : !reference ? <div className="finder-lead">
+            <p className="finder-count">{u.quizReady}</p>
+            <h2>{u.quizLeadTitle}</h2>
+            <p className="finder-lead-text">{(matches.length === 1 ? u.quizMatchOne : u.quizMatchMany || "").replace("{n}", String(matches.length))} {u.quizLeadDescription}</p>
+            <div className="finder-teaser" aria-hidden="true">{matches.map(p => <span key={p.slug}><img src={p.image} alt="" loading="lazy" /></span>)}</div>
+            <EnquiryForm c={c} type="quiz" product={matches[0]?.slug} useCase={answers.map(answer => u[answer]).join(" / ")} context={{segment: answers[0], application: answers[1], finish: answers[2]}} onSuccess={setReference} />
+            <button type="button" className="finder-back" onClick={() => setStep(2)}><span className="finder-back-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5m6-6-6 6 6 6" /></svg></span>{u.previous}</button>
+          </div> : <div className="finder-results">
+            <p role="status" className="finder-success"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>{u.success} <strong>{reference}</strong></p>
+            <h2>{u.matches}</h2>
+            <p className="finder-lead-text">{u.matchesDescription}</p>
+            <div className="product-grid finder-grid">{matches.map((p) => <ProductCard p={p} key={p.slug} />)}</div>
+            <button type="button" className="finder-back" onClick={restart}><span className="finder-back-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" /></svg></span>{u.restart}</button>
+          </div>}
+        </div>
       </section>
     </div>
   );

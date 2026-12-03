@@ -1,0 +1,85 @@
+/* Product finder: the question on the right, the steps and answers so far on the left */
+.finder { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px; align-items: start; padding-block: 48px 80px; }
+.finder-side { position: sticky; top: 110px; }
+.site-shell .finder-side h1 { margin: 10px 0 0; font-family: var(--font-heading); font-size: clamp(40px, 4.2vw, 60px); font-weight: 400; line-height: .95; text-transform: uppercase; color: var(--brand-navy); }
+.finder-side h1 span { display: block; color: #8b8aa3; }
+.site-shell .finder-side .finder-intro { margin: 16px 0 0; font-size: 16px; line-height: 1.7; color: #4a4958; }
+.finder-steps { margin: 32px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.finder-steps li { border-bottom: 1px solid var(--line); }
+.finder-steps button { display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.finder-steps button:disabled { cursor: default; }
+.finder-step-mark { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; font-family: var(--font-heading); font-size: 16px; color: #8b8aa3; transition: background .3s, border-color .3s, color .3s; }
+.finder-steps small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8b8aa3; }
+.finder-steps strong { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; color: #8b8aa3; }
+.finder-steps .is-current .finder-step-mark { border-color: var(--brand-red); background: var(--brand-red); color: #fff; }
+.finder-steps .is-current small { color: var(--brand-red); }
+.finder-steps .is-current strong, .finder-steps .is-done strong { color: var(--brand-navy); }
+.finder-steps .is-done .finder-step-mark { border-color: var(--brand-navy); background: var(--brand-navy); color: #fff; }
+.finder-steps .is-done button:not(:disabled):hover strong { color: var(--brand-red); }
+
+.finder-stage { min-width: 0; }
+.finder-progress { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.finder-progress span { display: block; height: 100%; background: var(--brand-red); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
+.finder-count { margin: 22px 0 0; font-family: var(--font-heading); font-size: 22px; color: var(--brand-red); }
+.finder-count span { color: #b4b3c6; }
+.site-shell .finder-stage h2 { margin: 6px 0 0; font-family: var(--font-heading); font-size: clamp(34px, 3.6vw, 50px); font-weight: 400; line-height: 1; text-transform: uppercase; color: var(--brand-navy); }
+.finder-options { display: grid; gap: 18px; margin-top: 28px; }
+.finder-options.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.finder-options.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.finder-options.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.finder-options button { position: relative; display: flex; flex-direction: column; padding: 0; border: 1px solid var(--line); border-radius: 18px; background: #fff; text-align: left; font: inherit; color: inherit; cursor: pointer; overflow: hidden; transition: border-color .3s, box-shadow .3s, transform .3s; }
+@media (hover: hover) { .finder-options button:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -30px rgb(32 30 87 / .55); } }
+.finder-options button[aria-checked="true"] { border-color: var(--brand-navy); box-shadow: 0 0 0 1px var(--brand-navy), 0 22px 40px -30px rgb(32 30 87 / .55); }
+.finder-options button:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 3px; }
+.finder-option-photo { display: block; aspect-ratio: 4 / 3; background: #eceaf1; overflow: hidden; }
+.finder-options.is-2 .finder-option-photo { aspect-ratio: 16 / 10; }
+.finder-option-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
+@media (hover: hover) { .finder-options button:hover .finder-option-photo img { transform: scale(1.05); } }
+.finder-option-text { display: block; padding: 16px 18px 18px; }
+.finder-option-text strong { display: block; font-family: var(--font-heading); font-size: 24px; font-weight: 400; line-height: 1; text-transform: uppercase; color: var(--brand-navy); }
+.finder-option-text small { display: block; margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.finder-option-check { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fffffff0; color: transparent; box-shadow: 0 6px 16px -8px rgb(32 30 87 / .5); transition: background .25s, color .25s, transform .3s cubic-bezier(.22, 1, .36, 1); transform: scale(.85); }
+[aria-checked="true"] .finder-option-check { background: var(--brand-red); color: #fff; transform: scale(1); }
+.finder-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 32px; }
+.finder-back { display: inline-flex; align-items: center; gap: 12px; padding: 5px 18px 5px 5px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font: 600 14px var(--font-sans); letter-spacing: .02em; color: var(--brand-navy); cursor: pointer; transition: border-color .25s, color .25s; }
+.finder-back-arrow { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #f1f0f6; color: var(--brand-navy); transition: background .25s, color .25s, transform .3s cubic-bezier(.22, 1, .36, 1); }
+.finder-back:hover:not(:disabled) { border-color: var(--brand-navy); }
+.finder-back:hover:not(:disabled) .finder-back-arrow { background: var(--brand-navy); color: #fff; transform: translateX(-3px); }
+.finder-back:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+.finder-back:disabled { visibility: hidden; }
+button.finder-next { margin: 0; background: none; font-family: inherit; cursor: pointer; }
+button.finder-next:disabled { opacity: .4; cursor: default; }
+button.finder-next:hover:not(:disabled) { background: var(--brand-navy); color: #fff; }
+button.finder-next:hover:not(:disabled) .card-arrow { background: #fff; color: var(--brand-red); transform: rotate(45deg); }
+
+.site-shell .finder-stage .finder-lead-text { max-width: 60ch; margin: 12px 0 0; font-size: 16px; line-height: 1.7; color: #4a4958; }
+.finder-teaser { display: flex; margin: 20px 0 26px; }
+.finder-teaser span { width: 64px; height: 64px; border: 3px solid #fff; border-radius: 50%; overflow: hidden; box-shadow: 0 8px 18px -10px rgb(32 30 87 / .6); }
+.finder-teaser span + span { margin-left: -14px; }
+.finder-teaser img { width: 100%; height: 100%; object-fit: cover; }
+.finder-lead .finder-back { margin-top: 20px; }
+.finder-success { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; padding: 12px 16px; border-radius: 12px; background: #eef7f0; font-size: 14px; color: #1f5f34; }
+.finder-grid { margin-top: 28px; }
+.finder-results .finder-back { margin-top: 28px; }
+
+@media (max-width: 1000px) {
+  .finder { grid-template-columns: 1fr; gap: 32px; }
+  .finder-side { position: static; }
+  .finder-options.is-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .finder { padding-block: 28px 56px; }
+  .finder-options.is-2, .finder-options.is-3, .finder-options.is-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .finder-options.is-3 > :last-child { grid-column: 1 / -1; }
+  .finder-options.is-3 > :last-child .finder-option-photo { aspect-ratio: 16 / 7; }
+  .finder-option-text { padding: 12px 12px 14px; }
+  .finder-option-text strong { font-size: 19px; }
+  .finder-option-text small { font-size: 12px; }
+  .finder-steps { display: flex; margin-top: 22px; border: 0; gap: 8px; }
+  .finder-steps li { flex: 1; border: 0; }
+  .finder-steps button { flex-direction: column; align-items: flex-start; gap: 8px; padding: 0; }
+  .finder-steps strong { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finder-options button, .finder-option-photo img, .finder-progress span { transition: none; }
+}
