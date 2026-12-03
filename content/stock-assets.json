@@ -178,6 +178,21 @@
       "width": 1800,
       "height": 1200,
       "bytes": 47972
+    },
+    {
+      "id": "wood-panel-lobby",
+      "path": "/stock/wood-panel-lobby.webp",
+      "source": "https://unsplash.com/photos/modern-lobby-with-marble-reception-desk-and-plants-pt0nGH-NvoA",
+      "download": "https://images.unsplash.com/photo-1758448500688-3ababa93fd67?auto=format&fit=max&w=1600&q=86",
+      "photographer": "Aalo Lens",
+      "description": "Modern lobby with wooden wall panels, a marble reception desk and plants.",
+      "alt": "Modern lobby with wooden wall panels, a marble reception desk and plants",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "usage": "Temporary stock photography for the Interior design page. Not a CityBond project.",
+      "width": 1600,
+      "height": 900,
+      "bytes": 237952
     }
   ]
 }

@@ -277,3 +277,19 @@
   .site-shell .about-page .about-statements .about-statement-text { font-size: 16px; }
   .site-shell .about-page > section.about-statements:not(.contact-band) article > h2 { font-size: 32px; }
 }
+
+/* Application pages (exterior, interior, brand identity): About-style hero, one wide photo, logos sliding */
+.application-hero { padding-block: 48px 48px; }
+.application-cta { margin-top: 26px; text-decoration: none; }
+.application-cta:hover { background: var(--brand-navy); color: #fff; }
+.application-cta:hover .card-arrow { background: #fff; color: var(--brand-red); transform: rotate(45deg); }
+.application-story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: center; padding-block: 56px; border-top: 1px solid var(--line); }
+.application-story.no-photo { grid-template-columns: minmax(0, 860px); }
+.application-story > img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; box-shadow: 0 30px 60px -40px rgb(32 30 87 / .6); }
+.site-shell .application-page .application-story h2 { margin: 0 0 16px; font-family: var(--font-heading); font-size: clamp(32px, 3.4vw, 44px); font-weight: 400; line-height: 1; text-transform: uppercase; color: var(--brand-navy); }
+.site-shell .application-page .application-story p { margin: 0 0 14px; font-size: 16px; line-height: 1.8; color: #3f3e50; }
+.application-page .application-brands { padding-block: 48px 40px; }
+@media (max-width: 860px) {
+  .application-story { grid-template-columns: 1fr; gap: 28px; padding-block: 40px; }
+}
+.site-shell .application-page .application-brands h2 { margin: 0; font-family: var(--font-heading); font-size: clamp(32px, 3.4vw, 44px); font-weight: 400; line-height: 1.02; letter-spacing: .01em; text-transform: uppercase; color: var(--brand-navy); }

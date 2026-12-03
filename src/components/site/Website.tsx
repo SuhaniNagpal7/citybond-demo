@@ -1785,27 +1785,50 @@ function MaterialInfoPage({ page }: { page: ContentPage }) {
   const enquiryTitle = original?.blocks.find(block => block.id === enquiryBlockIds[0])?.text ?? content.ui.contact;
   const enquiryDescription = original?.blocks.find(block => block.id === enquiryBlockIds[1])?.text ?? "";
   const blocks = (original?.blocks || []).filter(block => !enquiryBlockIds.includes(block.id));
-  return <div className="thickness-page">
-    <section className="wrap thickness-hero">
+  const storyParas = blocks.filter(block => block.type === "paragraph").map(block => block.text);
+  // A page without a second photo of its own can use one set in the portal's UI text (applicationPhoto_<page>).
+  const storyPhoto = original?.media.filter(m => m.layout !== "logos").flatMap(m => m.images).find(img => img.image !== page.image)
+    || (content.ui[`applicationPhoto_${page.slug}`] ? { image: content.ui[`applicationPhoto_${page.slug}`], imageAlt: content.ui[`applicationPhotoAlt_${page.slug}`] || "" } : undefined);
+  return <div className={`thickness-page${isApplication ? " application-page" : ""}`}>
+    {isApplication ? <section className={`wrap about-hero application-hero${page.image ? "" : " no-photo"}`}>
+      {/* Same hero as the About pages: title and intro, the long description cut short below a hairline, then a
+          quiet outline button; the photo on the right. */}
       <div>
-        <Link className="breadcrumb" href={isApplication ? "/projects" : "/products"}>← {isApplication ? "Explore projects" : "All products"}</Link>
+        <p className="eyebrow">{page.eyebrow}</p>
+        <h1>{original?.title || page.title}</h1>
+        <p className="about-intro">{original?.description || page.description}</p>
+        <Link className="company-leader-more application-cta" href={page.cta.href}>{page.cta.label}<span className="card-arrow"><CardArrow /></span></Link>
+      </div>
+      {page.image && <Photo src={page.image} alt={page.imageAlt} eager />}
+    </section> : <section className="wrap thickness-hero">
+      <div>
+        {!isApplication && <Link className="breadcrumb" href="/products">← All products</Link>}
         <p className="eyebrow">{page.eyebrow}</p>
         <h1>{original?.title || page.title}</h1>
         <p className="thickness-intro">{original?.description || page.description}</p>
         <Button href={page.cta.href}>{page.cta.label}</Button>
       </div>
       {page.image && <Photo src={page.image} alt={page.imageAlt} eager />}
-    </section>
-    <div className="wrap thickness-content">
+    </section>}
+    {isApplication ? storyParas.length > 0 && <section className={`wrap application-story${storyPhoto ? "" : " no-photo"}`}>
+      {/* The second photo on the left, the page's full description on the right. */}
+      {storyPhoto && <Photo src={storyPhoto.image} alt={storyPhoto.imageAlt} />}
+      <div>
+        {content.ui[`applicationHeading_${page.slug}`] && <h2>{content.ui[`applicationHeading_${page.slug}`]}</h2>}
+        {storyParas.map((text, i) => <p key={i}>{text}</p>)}
+      </div>
+    </section> : <div className="wrap thickness-content">
       {isCore ? <OriginalCopy groupFinishLists excludeBlockIds={enquiryBlockIds} /> : <div className="original-copy">
         <OriginalBlocks blocks={blocks.filter(block => block !== brandHeading)} title={page.title} />
       </div>}
-    </div>
-    {brandHeading && <section className="home-brands wrap">
-      <h2>{brandHeading.text}</h2>
-      <div>{content.brands.map(brand => <span key={brand.name}>
-        {brand.image ? <Photo src={brand.image} alt={brand.imageAlt} /> : brand.name}
-      </span>)}</div>
+    </div>}
+    {brandHeading && <section className="wrap about-clients application-brands">
+      <div className="about-clients-head"><h2>{brandHeading.text}</h2></div>
+      <div className="about-ticker about-logo-ticker">{[content.brands.slice(0, Math.ceil(content.brands.length / 2)), content.brands.slice(Math.ceil(content.brands.length / 2))].filter(r => r.length).map((row, r) => <div className={`about-ticker-track${r ? " is-reverse" : ""}`} key={r}>
+        {[0, 1].map(copy => <ul key={copy} aria-hidden={copy ? true : undefined}>{row.map(brand => <li key={brand.name}>
+          {brand.image ? <img src={brand.image} alt={copy ? "" : brand.imageAlt || brand.name} loading="lazy" /> : <span>{brand.name}</span>}
+        </li>)}</ul>)}
+      </div>)}</div>
     </section>}
     <section className="wrap section material-enquiry" aria-labelledby="material-enquiry-title">
       <div className="material-enquiry-intro">
