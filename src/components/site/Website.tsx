@@ -1054,77 +1054,71 @@ function Products({ collections = false, thicknessByProduct = {} }: { collection
   const products = filterCatalogue(entries, filters);
   const reset = () => setFilters(emptyProductFilters);
   const filtered = segment !== "all" || category !== "all" || thickness !== "all" || search !== "";
+  const page = c.pages.find((p) => p.slug === (collections ? "collections" : "products"))!;
+  const categories = ["all", ...new Set(c.products.map((p) => p.category))];
+  const grid = useRef<HTMLDivElement>(null);
+  useSlideOnChange(grid, categories.indexOf(category));
+  const countIn = (value: string) => filterCatalogue(entries, { ...filters, category: value }).length;
   return (
-    <div className="products-page">
-      <Intro
-        page={c.pages.find(
-          (p) => p.slug === (collections ? "collections" : "products"),
-        )!}
-      />
-      <section className="wrap catalogue">
-        <div className="filters">
-          <div className="pills" role="group" aria-label="Project use">
-            {["all", "residential", "commercial"].map((s) => (
-              <button
-                key={s}
-                aria-pressed={s === segment}
-                onClick={() => setFilters(previous => ({ ...previous, segment: s }))}
-              >
-                {c.ui[s]}
-              </button>
-            ))}
-            <TabIndicator watch={segment} />
+    <div className="products-page catalogue-page">
+      <section className="wrap projects-hero">
+        <div>
+          <p className="eyebrow">{page.eyebrow}</p>
+          <h1>{page.title}{page.accent && <span>{page.accent}</span>}</h1>
+        </div>
+        <p>{page.description}</p>
+      </section>
+      <section className="wrap catalogue-list">
+        {/* Type tabs (sliding underline, live counts) on the left; use, thickness and search on the right. */}
+        <div className="catalogue-bar">
+          <div className="projects-tabs catalogue-tabs" role="group" aria-label="Product types">
+            {categories.map((s) => <button type="button" key={s} aria-pressed={s === category} onClick={() => setFilters(previous => ({ ...previous, category: s }))}>
+              {s === "all" ? c.ui.all : s}<span>{countIn(s)}</span>
+            </button>)}
+            <TabIndicator watch={category} />
           </div>
-          <input
-            aria-label={c.ui.search}
-            placeholder={c.ui.search}
-            value={search}
-            onChange={(e) => setFilters(previous => ({ ...previous, search: e.target.value }))}
-          />
         </div>
-        <div className="category-tabs" role="group" aria-label="Product types">
-          {["all", ...new Set(c.products.map((p) => p.category))].map((s) => (
-            <button
-              key={s}
-              aria-pressed={s === category}
-              onClick={() => setFilters(previous => ({ ...previous, category: s }))}
-            >
-              {s === "all" ? c.ui.all : s}
-            </button>
-          ))}
-        </div>
-        <div className="catalogue-summary">
-          <div className="thickness-filter">
-            <label htmlFor="catalogue-thickness">Panel thickness</label>
-            <select id="catalogue-thickness" value={thickness} onChange={e => setFilters(previous => ({ ...previous, thickness: e.target.value }))}>
+        <div className="catalogue-controls">
+          <div className="catalogue-segment" role="group" aria-label="Project use">
+            {["all", "residential", "commercial"].map((s) => <button type="button" key={s} aria-pressed={s === segment} onClick={() => setFilters(previous => ({ ...previous, segment: s }))}>{s === "all" ? c.ui.allUses || c.ui.all : c.ui[s]}</button>)}
+          </div>
+          <label className="catalogue-select"><span className="sr-only">Panel thickness</span>
+            <select value={thickness} onChange={e => setFilters(previous => ({ ...previous, thickness: e.target.value }))}>
               <option value="all">All thicknesses</option>
               {thicknesses.map(value => <option key={value} value={String(value)}>{value} mm</option>)}
             </select>
-          </div>
-          <div className="catalogue-results">
-          <p role="status" aria-live="polite">{products.length} {products.length === 1 ? "result" : "results"}</p>
-          {filtered && (
-            <button onClick={reset}>{c.ui.reset}</button>
-          )}
-          </div>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </label>
+          <label className="catalogue-search">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input aria-label={c.ui.search} placeholder={c.ui.search} value={search} onChange={(e) => setFilters(previous => ({ ...previous, search: e.target.value }))} />
+          </label>
+          <p className="catalogue-count" role="status" aria-live="polite">{products.length} {products.length === 1 ? "result" : "results"}
+            {filtered && <button type="button" onClick={reset}>{c.ui.reset}</button>}</p>
         </div>
-        <div className="product-grid">
-          {products.map((p, i) => <ProductCard key={p.slug} p={p} index={i} collection={collections} />)}
+        <div className="projects-grid catalogue-grid" ref={grid}>
+          {products.map((p, i) => {
+            const finish = collections ? p.finishes[0] : undefined;
+            return <Link className="projects-card product-tile" href={`/products/${p.slug}`} key={p.slug}>
+              <span className="projects-card-photo">
+                {finish && !finish.image ? <span className="catalogue-swatch" style={{ background: finish.hex }} /> : <img src={finish?.image || p.image} alt={finish?.name || p.imageAlt} loading="lazy" />}
+                <span className="catalogue-index">{String(i + 1).padStart(2, "0")}</span>
+                <span className="card-arrow"><CardArrow /></span>
+              </span>
+              <span className="projects-card-text">
+                <strong>{p.name}</strong>
+                <small>{[finish?.name || p.collection, p.category].filter(Boolean).join(" · ")}</small>
+              </span>
+            </Link>;
+          })}
         </div>
-        {products.length === 0 && (
-          <div className="empty">
-            <p>{c.ui.noResults}</p>
-            <button
-              className="text-link"
-              onClick={reset}
-            >
-              {c.ui.reset}
-            </button>
-          </div>
-        )}
-        <p className="note">{c.ui.finishNote}</p>
+        {products.length === 0 && <div className="catalogue-empty">
+          <p>{c.ui.noResults}</p>
+          <button type="button" className="finder-back" onClick={reset}>{c.ui.reset}</button>
+        </div>}
+        <p className="catalogue-note">{c.ui.finishNote}</p>
       </section>
-      <FeatureSection type="visualiser" />
+      <VisualizerCard eyebrow={c.ui.planningTools} />
     </div>
   );
 }

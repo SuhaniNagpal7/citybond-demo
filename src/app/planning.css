@@ -160,7 +160,7 @@
 }
 
 /* Buttons on the Visualizer, Third Eye View and Resources pages: solid navy for the main action, navy outline for secondary */
-.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .button {
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page, .products-page) .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 12px;
   min-height: 48px; padding: 12px 22px; border: 1.5px solid var(--brand-navy); border-radius: 10px;
   background: var(--brand-navy); color: #fff;
@@ -168,15 +168,15 @@
   box-shadow: 0 10px 22px -14px rgb(32 30 87 / .7);
   transition: background .25s, color .25s, border-color .25s, box-shadow .25s, transform .25s;
 }
-.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .button > span { font-size: 17px; line-height: 1; transition: transform .25s; }
-.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .button:hover:not(:disabled) { background: #2d2a75; border-color: #2d2a75; color: #fff; transform: translateY(-1px); box-shadow: 0 14px 26px -14px rgb(32 30 87 / .8); }
-.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .button:hover:not(:disabled) > span { transform: translate(2px, -2px); }
-.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .button:focus-visible { outline: 3px solid var(--brand-lavender); outline-offset: 3px; }
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page, .products-page) .button > span { font-size: 17px; line-height: 1; transition: transform .25s; }
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page, .products-page) .button:hover:not(:disabled) { background: #2d2a75; border-color: #2d2a75; color: #fff; transform: translateY(-1px); box-shadow: 0 14px 26px -14px rgb(32 30 87 / .8); }
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page, .products-page) .button:hover:not(:disabled) > span { transform: translate(2px, -2px); }
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page, .products-page) .button:focus-visible { outline: 3px solid var(--brand-lavender); outline-offset: 3px; }
 /* Secondary: the cross-link cards */
-.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .viz-third-eye .button { background: transparent; color: var(--brand-navy); box-shadow: none; }
-.site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .viz-third-eye .button:hover { background: var(--brand-navy); border-color: var(--brand-navy); color: #fff; box-shadow: 0 10px 22px -14px rgb(32 30 87 / .7); }
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page, .products-page) .viz-third-eye .button { background: transparent; color: var(--brand-navy); box-shadow: none; }
+.site-shell :is(.visualizer-page, .third-eye-page, .resources-page, .products-page) .viz-third-eye .button:hover { background: var(--brand-navy); border-color: var(--brand-navy); color: #fff; box-shadow: 0 10px 22px -14px rgb(32 30 87 / .7); }
 /* The request form's submit matches the main action */
 .site-shell .third-eye-page .enquiry-surface .button { min-width: 0; border-radius: 10px; }
 @media (max-width: 600px) {
-  .site-shell :is(.visualizer-page, .third-eye-page, .resources-page) .button { width: 100%; }
+  .site-shell :is(.visualizer-page, .third-eye-page, .resources-page, .products-page) .button { width: 100%; }
 }
