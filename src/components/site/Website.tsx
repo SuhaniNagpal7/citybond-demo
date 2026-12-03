@@ -1122,118 +1122,103 @@ function Products({ collections = false, thicknessByProduct = {} }: { collection
     </div>
   );
 }
+type SpecTable = { title: string; values: string[]; header: string[]; rows: string[][]; pairs: string[][] };
+/** Turn an imported spec table into parts: a title row, single-value rows ("Exterior / Interior"), then either a
+ *  header with rows (grades) or label/value pairs (coating). */
+function readSpecTable(rows: string[][]): SpecTable {
+  const t: SpecTable = { title: "", values: [], header: [], rows: [], pairs: [] };
+  let i = 0;
+  if (rows[0]?.length === 1) t.title = rows[i++][0];
+  while (rows[i]?.length === 1) t.values.push(rows[i++][0]);
+  if (rows[i] && rows[i].length > 2) { t.header = rows[i++]; t.rows = rows.slice(i).filter(r => r.length === t.header.length); }
+  else t.pairs = rows.slice(i).filter(r => r.length === 2);
+  return t;
+}
+const APPLICATION_LINKS: Record<string, string> = { "exterior facades": "/exterior-facade", "interior features": "/interior-design", "commercial spaces": "/projects", "signage": "/brand-identity", "brand identity": "/brand-identity" };
 function ProductDetail({ p }: { p: Product }) {
   const c = useContent();
+  const u = c.ui;
   const original = useOriginalPage();
   const [finish, setFinish] = useState(0);
+  const blocks = original?.blocks || [];
+  const headings = blocks.filter(b => b.type === "heading");
+  // The standard series pages (an overview, a finish list and spec tables) get the new layout; long bespoke
+  // pages keep rendering their imported copy.
+  const standard = !original || headings.length <= 5;
+  const firstHeading = blocks.findIndex(b => b.type === "heading");
+  const overview = original ? blocks.slice(0, firstHeading < 0 ? undefined : firstHeading).filter(b => b.type === "paragraph").map(b => b.text) : p.body;
+  const codes = new Map<string, string>();
+  blocks.filter(b => b.type === "list" && b.items.length === 2).forEach(b => {
+    const [first, name] = b.items;
+    const code = first.toLowerCase().endsWith(name.toLowerCase()) ? first.slice(0, first.length - name.length).trim() : first.trim();
+    codes.set(name.trim().toLowerCase(), code.replace(/\s*-\s*/, "-").replace(/^([A-Z]+)\s+(\d)/, "$1-$2"));
+  });
+  const tables = blocks.filter(b => b.type === "table" && b.rows.length <= 12).map(b => readSpecTable(b.rows));
+  const specPairs = !original ? p.specs.map(spec => [spec.label, spec.value]) : [];
+  const current = p.finishes[finish];
+  // A finish's code comes from the finish list, or from the start of its name ("HPL-81 Misty Grey").
+  const finishLabel = (name = "") => {
+    const listed = codes.get(name.trim().toLowerCase());
+    if (listed) return { code: listed, name };
+    const m = name.match(/^([A-Za-z]{2,4})\s*-?\s*(\d{1,4})\s+(.+)$/);
+    return m ? { code: `${m[1].toUpperCase()}-${m[2]}`, name: m[3] } : { code: "", name };
+  };
+  const currentLabel = finishLabel(current?.name);
   return (
-    <div className={`product-template${p.finishes.length === 0 ? " without-finishes" : ""}`}>
-      <section className="product-detail wrap">
-        <div className="product-detail-copy">
-          <Link className="breadcrumb" href="/products">
-            ← All products
-          </Link>
-          <p className="eyebrow">
-            {p.category} / {p.collection}
-          </p>
-          <h1>
-            {original?.title || p.name}
-            {!original && <span>.</span>}
-          </h1>
-          <p>{original?.description || p.description}</p>
-          <div className="product-actions">
-          <Button href={`/samples?product=${encodeURIComponent(p.slug)}`}>
-            {c.ui.sample}
-          </Button>
-          <Link className="text-link" href={`/contact?product=${encodeURIComponent(p.slug)}`}>{c.ui.technical}<Arrow /></Link>
+    <div className={`product-template product-page${p.finishes.length === 0 ? " without-finishes" : ""}`}>
+      <section className="wrap about-hero product-hero">
+        <div>
+          <p className="eyebrow"><Link href="/products">{u.productsCrumb}</Link> / {p.category} / {p.collection}</p>
+          <h1>{original?.title || p.name}</h1>
+          <p className="about-intro">{original?.description || p.description}</p>
+          <div className="product-hero-actions">
+            <Link className="company-leader-more product-cta" href={`/samples?product=${encodeURIComponent(p.slug)}`}>{u.sample}<span className="card-arrow"><CardArrow /></span></Link>
+            <Link className="product-text-link" href={`/contact?product=${encodeURIComponent(p.slug)}`}>{u.technical}<span aria-hidden="true">→</span></Link>
           </div>
-          <div className="product-tags">{p.applications.slice(0, 3).map(item => <span key={item}>{item}</span>)}</div>
         </div>
-        <div className="product-detail-image">
-          <Photo src={p.image} alt={p.imageAlt} eager />
-          {(p.image.startsWith("/stock/") || p.image.startsWith("/images/")) && <span className="image-label">{c.ui.concept}</span>}
-        </div>
+        <Photo src={p.image} alt={p.imageAlt} eager />
       </section>
-      <div id="product-overview">
-      {original ? (
-        <section className="product-overview wrap">
-          <div className="product-overview-copy">
-            <h2>Overview</h2>
-            <OriginalCopy groupFinishLists />
-          </div>
-        </section>
-      ) : (
-        <section className="wrap product-specs section">
-          <div>
-            <p className="eyebrow">{p.name}</p>
-            <h2>Overview</h2>
-            {p.body.map((s, i) => (
-              <p key={i}>{s}</p>
-            ))}
-          </div>
-          {p.specs.length > 0 && (
-            <dl>
-              {p.specs.map((spec, i) => (
-                <div key={i}>
-                  <dt>{spec.label}</dt>
-                  <dd>{spec.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </section>
-      )}
-      </div>
-      {!original && p.specs.length > 0 && <section className="wrap section product-specs"><h2>{c.ui.technical}</h2><div className="original-table"><table><tbody>{p.specs.map((spec,i)=><tr key={i}><th scope="row">{spec.label}</th><td>{spec.value}</td></tr>)}</tbody></table></div></section>}
-      {p.finishes.length > 0 && (
-        <section className="finish-section section" id="product-finishes">
-          <div className="wrap finish-inner">
-            {p.finishes[finish]?.image ? (
-              <Photo
-                src={p.finishes[finish].image}
-                alt={p.finishes[finish].name}
-              />
-            ) : (
-              <div
-                className="swatch-tile large"
-                role="img"
-                style={{ background: p.finishes[finish]?.hex }}
-                aria-label={p.finishes[finish]?.name}
-              />
-            )}
-            <div>
-              <p className="eyebrow">{p.collection}</p>
-              <h2>{c.ui.finishes}</h2>
-              <h3>{p.finishes[finish]?.name}</h3>
-              <div className="finish-options">
-                {p.finishes.map((f, i) => (
-                  <button
-                    key={i}
-                    aria-label={f.name}
-                    aria-pressed={finish === i}
-                    title={f.name}
-                    onClick={() => setFinish(i)}
-                    style={{ background: f.hex }}
-                  />
-                ))}
-              </div>
-              <p>{c.ui.finishNote}</p>
-              <Button href={`/samples?product=${p.slug}`}>{c.ui.sample}</Button>
+      {standard ? <>
+        {overview.length > 0 && <section className="wrap product-block product-overview-block">
+          <h2>{u.productOverview}</h2>
+          <div className="product-overview-text"><ClampedText paras={overview} limit={420} /></div>
+        </section>}
+        {p.finishes.length > 0 && <section className="wrap product-block product-finishes-block" id="product-finishes">
+          <div className="product-block-head"><h2>{u.finishes}</h2><p>{(u.productFinishCount || "").replace("{n}", String(p.finishes.length))} · {u.finishNote}</p></div>
+          <div className="finish-explorer">
+            <figure className="finish-preview">
+              {current?.image ? <img key={current.image} src={current.image} alt={current.name} /> : <span style={{ background: current?.hex }} />}
+              <figcaption>{currentLabel.code && <span>{currentLabel.code}</span>}<strong>{currentLabel.name}</strong></figcaption>
+            </figure>
+            <div className="finish-grid" role="radiogroup" aria-label={u.finishes}>
+              {p.finishes.map((f, i) => <button type="button" role="radio" aria-checked={finish === i} key={`${f.name}-${i}`} onClick={() => setFinish(i)} title={f.name}>
+                <span className="finish-thumb">{f.image ? <img src={f.image} alt="" loading="lazy" /> : <span style={{ background: f.hex }} />}</span>
+                <small>{finishLabel(f.name).code || finishLabel(f.name).name}</small>
+              </button>)}
             </div>
           </div>
-        </section>
-      )}
-      <section className="wrap section" id="product-applications">
-        <SectionHead title="Applications" />
-        <div className="application-list">
-          {p.applications.map((a, i) => (
-            <div key={a}>
-              <span>0{i + 1}</span>
-              <h3>{a}</h3>
-            </div>
-          ))}
-        </div>
-      </section>
+        </section>}
+        {(tables.length > 0 || specPairs.length > 0) && <section className="wrap product-block product-specs-block" id="product-specs">
+          <h2>{u.productSpecs}</h2>
+          <div className="spec-cards">
+            {tables.map((t, ti) => <div className="spec-card" key={ti}>
+              {t.title && <h3>{t.title}</h3>}
+              {t.values.length > 0 && <p className="spec-values">{t.values.map(v => <span key={v}>{v}</span>)}</p>}
+              {t.rows.length > 0 && <ul className="spec-grades">{t.rows.map((r, ri) => <li key={`${ri}-${r.join("|")}`}>
+                <strong>{r[0]}</strong>
+                <dl>{t.header.slice(1).map((h, hi) => <div key={h}><dt>{h}</dt><dd>{r[hi + 1]}</dd></div>)}</dl>
+              </li>)}</ul>}
+              {t.pairs.length > 0 && <dl className="spec-pairs">{t.pairs.map(([k, v], pi) => <div key={`${pi}-${k}`}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+            </div>)}
+            {specPairs.length > 0 && <div className="spec-card"><dl className="spec-pairs">{specPairs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>}
+          </div>
+        </section>}
+      </> : <div id="product-overview"><section className="product-overview wrap"><div className="product-overview-copy"><h2>Overview</h2><OriginalCopy groupFinishLists /></div></section></div>}
+      {p.applications.length > 0 && <section className="wrap product-block product-applications" id="product-applications">
+        <h2>{u.productApplications}</h2>
+        <ol>{p.applications.map((a, i) => { const href = APPLICATION_LINKS[a.trim().toLowerCase()]; const inner = <><span>{String(i + 1).padStart(2, "0")}</span><strong>{a}</strong>{href && <span className="card-arrow"><CardArrow /></span>}</>;
+          return <li key={a}>{href ? <Link href={href}>{inner}</Link> : <div>{inner}</div>}</li>; })}</ol>
+      </section>}
       <ContactSection />
     </div>
   );
@@ -1820,6 +1805,10 @@ function MaterialInfoPage({ page }: { page: ContentPage }) {
   const content = useContent();
   const isCore = ["fire-retardent", "low-density-poly-ethylene"].includes(page.slug);
   const isApplication = ["exterior-facade", "interior-design", "brand-identity"].includes(page.slug);
+  const isThickness = /^[346]mm-acp-sheet$/.test(page.slug) || isCore;
+  // The thickness pages' hero switch moves between the three thicknesses.
+  const siblings = ["3mm", "4mm", "6mm"].map(t => ({ slug: `${t}-acp-sheet`, label: t.replace("mm", " mm") }));
+  const specTables = isCore ? (original?.blocks || []).filter(block => block.type === "table").map(block => readSpecTable(block.rows)) : [];
   const brandHeading = page.slug === "brand-identity" ? original?.blocks.find(block => block.type === "heading" && block.text === "Approved By Leading Brands") : undefined;
   // Bind the imported form introduction by stable IDs so portal copy edits
   // cannot disconnect the form or duplicate its heading in the article.
@@ -1832,8 +1821,23 @@ function MaterialInfoPage({ page }: { page: ContentPage }) {
   // A page without a second photo of its own can use one set in the portal's UI text (applicationPhoto_<page>).
   const storyPhoto = original?.media.filter(m => m.layout !== "logos").flatMap(m => m.images).find(img => img.image !== page.image)
     || (content.ui[`applicationPhoto_${page.slug}`] ? { image: content.ui[`applicationPhoto_${page.slug}`], imageAlt: content.ui[`applicationPhotoAlt_${page.slug}`] || "" } : undefined);
-  return <div className={`thickness-page${isApplication ? " application-page" : ""}`}>
-    {isApplication ? <section className={`wrap about-hero application-hero${page.image ? "" : " no-photo"}`}>
+  return <div className={`thickness-page${isApplication ? " application-page" : ""}${isThickness ? " product-page" : ""}`}>
+    {isThickness ? <section className={`wrap about-hero product-hero thickness-hero-new${isCore ? " is-core" : ""}`}>
+      <div>
+        <p className="eyebrow"><Link href="/products">{content.ui.productsCrumb}</Link> / {isCore ? content.ui.coreCrumb : content.ui.thicknessCrumb}</p>
+        <h1>{original?.title || page.title}</h1>
+        <p className="about-intro">{original?.description || page.description}</p>
+        {/* Switch between the three thickness pages. */}
+        {!isCore && <nav className="thickness-switch" aria-label={content.ui.thicknessCrumb}>
+          {siblings.map(t => <Link key={t.slug} href={`/${t.slug}`} aria-current={page.slug === t.slug ? "page" : undefined}>{t.label}</Link>)}
+        </nav>}
+        <div className="product-hero-actions">
+          <Link className="company-leader-more product-cta" href={page.cta.href}>{page.cta.label}<span className="card-arrow"><CardArrow /></span></Link>
+          <Link className="product-text-link" href="/samples">{content.ui.sample}<span aria-hidden="true">→</span></Link>
+        </div>
+      </div>
+      {page.image && <Photo src={page.image} alt={page.imageAlt} eager />}
+    </section> : isApplication ? <section className={`wrap about-hero application-hero${page.image ? "" : " no-photo"}`}>
       {/* Same hero as the About pages: title and intro, the long description cut short below a hairline, then a
           quiet outline button; the photo on the right. */}
       <div>
@@ -1853,7 +1857,10 @@ function MaterialInfoPage({ page }: { page: ContentPage }) {
       </div>
       {page.image && <Photo src={page.image} alt={page.imageAlt} eager />}
     </section>}
-    {isApplication ? storyParas.length > 0 && <section className={`wrap application-story${storyPhoto ? "" : " no-photo"}`}>
+    {isThickness ? storyParas.length > 0 && <section className="wrap product-block product-overview-block thickness-overview">
+      <h2>{content.ui.productOverview}</h2>
+      <div className="product-overview-text"><ClampedText paras={storyParas} limit={520} /></div>
+    </section> : isApplication ? storyParas.length > 0 && <section className={`wrap application-story${storyPhoto ? "" : " no-photo"}`}>
       {/* The second photo on the left, the page's full description on the right. */}
       {storyPhoto && <Photo src={storyPhoto.image} alt={storyPhoto.imageAlt} />}
       <div>
@@ -1865,6 +1872,30 @@ function MaterialInfoPage({ page }: { page: ContentPage }) {
         <OriginalBlocks blocks={blocks.filter(block => block !== brandHeading)} title={page.title} />
       </div>}
     </div>}
+    {specTables.length > 0 && <section className="wrap product-block product-specs-block">
+      <h2>{content.ui.productSpecs}</h2>
+      {specTables.map((t, ti) => {
+        // A property table (Test method, Units, then one column per core) reads as rows with the values side by side.
+        const matrix = t.header.length > 3 && t.header.some(h => /test method/i.test(h));
+        const valueCols = matrix ? t.header.map((h, i) => ({ h, i })).filter(({ h, i }) => i > 0 && !/test method|units/i.test(h)) : [];
+        const methodAt = t.header.findIndex(h => /test method/i.test(h)), unitsAt = t.header.findIndex(h => /units/i.test(h));
+        return <div className="spec-card" key={ti}>
+          {t.title && <h3>{t.title}</h3>}
+          {t.values.length > 0 && <p className="spec-values">{t.values.map(v => <span key={v}>{v}</span>)}</p>}
+          {matrix ? <div className="spec-matrix" style={{ "--cols": valueCols.length } as CSSProperties}>
+            <div className="spec-matrix-head"><span>{t.header[0]}</span>{valueCols.map(c => <span key={c.h}>{c.h}</span>)}</div>
+            {t.rows.map((r, ri) => <div className="spec-matrix-row" key={`${ri}-${r[0]}`}>
+              <span><strong>{r[0]}</strong><small>{[r[methodAt], r[unitsAt]].filter(v => v && !/^[-–]$/.test(v.trim())).join(" · ")}</small></span>
+              {valueCols.map(c => <span key={c.h} data-label={c.h}>{r[c.i]}</span>)}
+            </div>)}
+          </div> : t.rows.length > 0 && <ul className="spec-grades">{t.rows.map((r, ri) => <li key={`${ri}-${r.join("|")}`}>
+            <strong>{r[0]}</strong>
+            <dl>{t.header.slice(1).map((h, hi) => <div key={h}><dt>{h}</dt><dd>{r[hi + 1]}</dd></div>)}</dl>
+          </li>)}</ul>}
+          {t.pairs.length > 0 && <dl className="spec-pairs">{t.pairs.map(([k, v], pi) => <div key={`${pi}-${k}`}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+        </div>;
+      })}
+    </section>}
     {brandHeading && <section className="wrap about-clients application-brands">
       <div className="about-clients-head"><h2>{brandHeading.text}</h2></div>
       <div className="about-ticker about-logo-ticker">{[content.brands.slice(0, Math.ceil(content.brands.length / 2)), content.brands.slice(Math.ceil(content.brands.length / 2))].filter(r => r.length).map((row, r) => <div className={`about-ticker-track${r ? " is-reverse" : ""}`} key={r}>

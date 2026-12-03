@@ -79,7 +79,7 @@ test("imported product specifications still take precedence over fallback fields
   content.products[0].specs = [{ label: "Fallback only", value: "Must not duplicate imported specifications" }];
   const html = render(content, `products/${content.products[0].slug}`);
   assert.ok(!html.includes("Must not duplicate imported specifications"));
-  assert.ok(html.includes("product-specification-table"));
+  assert.ok(html.includes("spec-card"), "The imported specifications render as spec cards");
 });
 
 test("every portal journey option validates and renders on an owner-edited role page", () => {
