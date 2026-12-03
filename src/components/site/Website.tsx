@@ -2114,6 +2114,66 @@ function AboutPage({ page }: { page: ContentPage }) {
     <ContactSection />
   </div>;
 }
+/** A co-founder's own page: photo beside name, role and links; the story in short paragraphs; then the other
+ *  co-founder and a way back to the team. Role and areas come from the Management page's copy. */
+function LeaderPage({ page }: { page: ContentPage }) {
+  const c = useContent();
+  const u = c.ui;
+  const original = useOriginalPage();
+  const managementPage = c.pages.find(p => p.slug === "about/leadership");
+  const name = original?.title || page.title;
+  const person = c.team.find(p => p.name === name);
+  // The page's first heading reads "Co-Founder and Director Finance, Human Resources, …": role, then areas.
+  const heading = original?.blocks.find(b => b.type === "heading")?.text || "";
+  const split = heading.match(/^(.*?\bDirector)\s+(.+)$/i);
+  const role = person?.role || split?.[1];
+  const areas = split?.[2];
+  const photo = page.image;
+  const social = original?.blocks.find(b => b.type === "link" && /^https?:/.test(b.href || ""));
+  // The story arrives as one long paragraph: split it into short ones of about two sentences
+  // (not after "Mr." or initials like "D.V.").
+  const story = (original?.blocks.filter(b => b.type === "paragraph").map(b => b.text).join(" ") || "")
+    .replace(/([a-z])\s+(A visionary)/g, "$1. $2")
+    .split(/(?<!\bMrs?\.|\bDr\.|\b[A-Z]\.|\b[A-Z]\.[A-Z]\.)(?<=[.!?])\s+(?=[A-Z])/).reduce<string[][]>((paras, sentence) => {
+      if (!paras.length || paras[paras.length - 1].length >= 2) paras.push([]);
+      paras[paras.length - 1].push(sentence);
+      return paras;
+    }, []).map(p => p.join(" "));
+  const others = c.team.filter(p => p.name !== name).map(p => {
+    const slug = p.name.toLowerCase().replace(/[^a-z]+/g, "-");
+    const other = c.pages.find(x => x.slug === slug);
+    return { ...p, href: other ? `/${slug}` : undefined, image: p.image || other?.image };
+  }).filter(p => p.href);
+  return <div className="company-page leader-page">
+    <section className="wrap leader-hero">
+      {photo && <div className="leader-photo"><img src={photo} alt={page.imageAlt || name} /></div>}
+      <div>
+        <p className="eyebrow"><Link href="/our-management">{managementPage?.title || original?.title}</Link></p>
+        <h1>{name}</h1>
+        <p className="leader-role">{role}</p>
+        {areas && <ul className="leader-areas">{areas.split(/\s*(?:,|\band\b)\s*/).filter(Boolean).map(a => <li key={a}>{a}</li>)}</ul>}
+        {person?.description && <p className="leader-lead">{person.description}</p>}
+        {social?.href && <a className="leader-social" href={social.href} target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4v-11Z" /></svg>
+          {u.leaderLinkedIn}
+        </a>}
+      </div>
+    </section>
+    {story.length > 0 && <section className="wrap leader-story">
+      <h2>{u.leaderStory}</h2>
+      <div>{story.map((p, i) => <p key={i}>{p}</p>)}</div>
+    </section>}
+    {others.length > 0 && <section className="wrap leader-others">
+      <p className="eyebrow">{u.leaderAlsoMeet}</p>
+      {others.map(o => <Link className="leader-other" href={o.href!} key={o.name}>
+        {o.image && <img src={o.image} alt="" loading="lazy" />}
+        <span><strong>{o.name}</strong><small>{o.role}</small><em>{o.description}</em></span>
+        <span className="company-leader-more">{u.managementKnowMore}<span className="card-arrow"><CardArrow /></span></span>
+      </Link>)}
+    </section>}
+    <ContactSection />
+  </div>;
+}
 function CompanyPage({ page }: { page: ContentPage }) {
   const c = useContent();
   const original = useOriginalPage();
@@ -2130,17 +2190,24 @@ function CompanyPage({ page }: { page: ContentPage }) {
   }, []) : [];
   const companyPages = c.pages.filter(p => p.slug.startsWith("about") || p.slug === "awards");
   return <div className="company-page">
-    <section className={`wrap company-hero${!page.image || leadership ? " company-hero-text" : ""}`}>
+    {leadership ? <section className="wrap about-hero no-photo">
+      <div>
+        <p className="eyebrow">{page.eyebrow}</p>
+        <h1>{original?.title || page.title}</h1>
+        {c.ui.managementIntro && <p className="about-intro">{c.ui.managementIntro}</p>}
+      </div>
+    </section> : <section className={`wrap company-hero${!page.image ? " company-hero-text" : ""}`}>
       <div>
         {page.slug !== "about" && <Link className="breadcrumb" href="/about">← {c.pages.find(p => p.slug === "about")?.title}</Link>}
         <p className="eyebrow">{page.eyebrow}</p>
         <h1>{original?.title || page.title}</h1>
         {(original?.description || page.description) && <p className="company-intro">{original?.description || page.description}</p>}
       </div>
-      {page.image && !leadership && <Photo src={page.image} alt={page.imageAlt} eager />}
-    </section>
+      {page.image && <Photo src={page.image} alt={page.imageAlt} eager />}
+    </section>}
     <div className="wrap company-content">
       {awards ? <AwardsList /> : leadership && original ? <div className="company-leaders">
+        {/* The two leaders side by side; each card opens that person's own page. */}
         {original.blocks.reduce<typeof original.blocks[]>((groups, block) => {
           if (block.type === "heading" && c.team.some(person => person.name === block.text)) groups.push([]);
           if (!groups.length) groups.push([]);
@@ -2148,11 +2215,21 @@ function CompanyPage({ page }: { page: ContentPage }) {
           return groups;
         }, []).map((blocks, i) => {
           const person = c.team.find(person => person.name === blocks[0]?.text);
-          return <article className="original-copy" key={blocks[0]?.id || i}>
-            {person?.image && <Photo src={person.image} alt={person.imageAlt} />}
-            <OriginalBlocks blocks={blocks} title={page.title} />
-            {person && <p>{person.description}</p>}
-          </article>;
+          const photo = original.media.find(m => m.at === blocks[0]?.id)?.images[0];
+          const role = blocks.find((b, j) => j > 0 && b.type === "heading")?.text || person?.role;
+          const link = blocks.find(b => b.type === "link");
+          const image = person?.image || photo?.image;
+          const inner = <>
+            {image && <div className="company-leader-photo"><img src={image} alt={person?.imageAlt || photo?.imageAlt || ""} loading={i ? "lazy" : "eager"} /></div>}
+            <div>
+              <h2>{blocks[0]?.text}</h2>
+              {role && <p className="company-leader-role">{role}</p>}
+              {link?.text && <p className="company-leader-areas">{link.text}</p>}
+              {person?.description && <p className="company-leader-note">{person.description}</p>}
+              {link?.href && <span className="company-leader-more">{c.ui.managementKnowMore}<span className="card-arrow"><CardArrow /></span></span>}
+            </div>
+          </>;
+          return <article key={blocks[0]?.id || i}>{link?.href ? <Link href={link.href}>{inner}</Link> : inner}</article>;
         })}
       </div> : original ? <div className="original-copy company-copy">
         {original.blocks.map((block, index) => index === historyStart ? <ol className="company-timeline" key={block.id}>
@@ -2167,10 +2244,10 @@ function CompanyPage({ page }: { page: ContentPage }) {
           </section> : <OriginalBlocks key={block.id} blocks={[block]} title={page.title} />)}
       </div> : <div className="original-copy">{page.body.map((text, i) => <p key={i}>{text}</p>)}</div>}
     </div>
-    <nav className="wrap company-navigation" aria-label={c.ui.aboutLinks}>
+    {!leadership && <nav className="wrap company-navigation" aria-label={c.ui.aboutLinks}>
       <p className="eyebrow">{c.ui.aboutLinks}</p>
       <div>{companyPages.filter(p => p.slug !== page.slug).map(p => <Link href={`/${p.slug}`} key={p.slug}>{p.title}<Arrow /></Link>)}</div>
-    </nav>
+    </nav>}
     <ContactSection />
   </div>;
 }
@@ -2411,7 +2488,8 @@ function GenericPage({ page }: { page: ContentPage }) {
   const c = useContent();
   const original = useOriginalPage();
   if (ABOUT_PAGES.includes(page.slug)) return <AboutPage page={page} />;
-  if (page.slug.startsWith("about") || ["awards", "lalit-mittal", "mohit-mittal"].includes(page.slug)) return <CompanyPage page={page} />;
+  if (["lalit-mittal", "mohit-mittal"].includes(page.slug)) return <LeaderPage page={page} />;
+  if (page.slug.startsWith("about") || page.slug === "awards") return <CompanyPage page={page} />;
   if (isCityPage(original)) return <CityPage page={page} />;
   if (["privacy", "terms"].includes(page.slug)) return <LegalPage page={page} />;
   if (/^[346]mm-acp-sheet$/.test(page.slug) || ["fire-retardent", "low-density-poly-ethylene", "exterior-facade", "interior-design", "brand-identity"].includes(page.slug)) return <MaterialInfoPage page={page} />;
